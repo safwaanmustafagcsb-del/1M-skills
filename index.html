@@ -1,0 +1,1940 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Google Skills Weekly League Mastery Batch | Safwaan Mustafa</title>
+
+  <!-- Google Fonts: Poppins (300 - 900) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Poppins', 'sans-serif'],
+          },
+          colors: {
+            gblue: '#4285F4',
+            gred: '#EA4335',
+            gyellow: '#FBBC05',
+            ggreen: '#34A853',
+            obsidian: '#050505',
+            surface: '#0A0A0A',
+            elevated: '#111111',
+          },
+        },
+      },
+    };
+  </script>
+
+  <!-- Three.js CDN for 3D Hero Constellation -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+  <style>
+    * {
+      font-family: 'Poppins', sans-serif;
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: #050505;
+      color: #F8FAFC;
+      overflow-x: hidden;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #050505; }
+    ::-webkit-scrollbar-thumb { background: #1E293B; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #4285F4; }
+
+    /* Glassmorphism Cards */
+    .glass-card {
+      background: rgba(15, 15, 20, 0.68);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .glass-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      padding: 1px;
+      background: radial-gradient(
+        420px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
+        rgba(66, 133, 244, 0.45),
+        rgba(234, 67, 53, 0.25),
+        rgba(251, 188, 5, 0.2),
+        rgba(52, 168, 83, 0.25),
+        transparent 65%
+      );
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      opacity: 0;
+      transition: opacity 0.35s ease;
+      pointer-events: none;
+    }
+    .glass-card:hover::before { opacity: 1; }
+
+    /* 4-Color Google Animated Gradient Aura */
+    @keyframes googleAura {
+      0% { transform: rotate(0deg) scale(1); }
+      50% { transform: rotate(180deg) scale(1.06); }
+      100% { transform: rotate(360deg) scale(1); }
+    }
+    .google-aura {
+      background: conic-gradient(from 0deg, #4285F4, #EA4335, #FBBC05, #34A853, #4285F4);
+      animation: googleAura 10s linear infinite;
+      filter: blur(36px);
+      opacity: 0.55;
+    }
+
+    .google-text-gradient {
+      background: linear-gradient(90deg, #4285F4 0%, #EA4335 33%, #FBBC05 66%, #34A853 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .google-bar-gradient {
+      background: linear-gradient(90deg, #4285F4 0%, #EA4335 33%, #FBBC05 66%, #34A853 100%);
+    }
+
+    /* Floating Badges */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-8px); }
+    }
+    .animate-float-1 { animation: floatSlow 4.5s ease-in-out infinite; }
+    .animate-float-2 { animation: floatSlow 5.5s ease-in-out infinite 0.8s; }
+    .animate-float-3 { animation: floatSlow 5s ease-in-out infinite 1.5s; }
+
+    /* Page Transition */
+    @keyframes pageFadeIn {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .page-active {
+      animation: pageFadeIn 0.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Primary Glowing CTA */
+    .btn-google-glow {
+      background: linear-gradient(135deg, #4285F4 0%, #2563EB 100%);
+      box-shadow: 0 0 28px rgba(66, 133, 244, 0.4);
+      transition: all 0.25s ease;
+    }
+    .btn-google-glow:hover {
+      box-shadow: 0 0 42px rgba(66, 133, 244, 0.7);
+      transform: translateY(-2px);
+    }
+
+    /* 3D Hero Canvas */
+    #hero-3d-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* FAQ Accordion */
+    .faq-content {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.35s ease;
+    }
+    .faq-item.open .faq-content { max-height: 320px; }
+    .faq-item.open .faq-chevron { transform: rotate(180deg); }
+
+    /* Active Nav Link */
+    .nav-link.active {
+      color: #ffffff;
+      background: rgba(66, 133, 244, 0.16);
+      border-color: rgba(66, 133, 244, 0.4);
+    }
+  </style>
+</head>
+<body class="bg-obsidian text-slate-100 antialiased selection:bg-gblue/30 selection:text-white flex flex-col min-h-screen">
+
+  <!-- ==================== GLOBAL TOAST CONTAINER ==================== -->
+  <div id="toast-container" class="fixed bottom-6 right-6 z-[100] flex flex-col gap-3 pointer-events-none"></div>
+
+  <!-- ==================== STICKY GLASSMORPHIC NAVBAR ==================== -->
+  <header class="fixed top-0 inset-x-0 z-50 bg-[#050505]/80 backdrop-blur-xl border-b border-white/10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
+      <!-- Brand Logo -->
+      <a href="#home" class="flex items-center gap-3 group focus:outline-none shrink-0">
+        <div class="flex items-center gap-1 p-2 rounded-xl bg-white/5 border border-white/10 group-hover:border-white/25 transition">
+          <span class="w-2.5 h-2.5 rounded-full bg-gblue"></span>
+          <span class="w-2.5 h-2.5 rounded-full bg-gred"></span>
+          <span class="w-2.5 h-2.5 rounded-full bg-gyellow"></span>
+          <span class="w-2.5 h-2.5 rounded-full bg-ggreen"></span>
+        </div>
+        <div class="text-left">
+          <span class="block text-sm sm:text-base font-bold tracking-tight text-white">Google Skills Mastery</span>
+          <span class="block text-[10px] font-medium uppercase tracking-widest text-slate-400">By Safwaan Mustafa</span>
+        </div>
+      </a>
+
+      <!-- Desktop Multi-Page Navigation -->
+      <nav class="hidden lg:flex items-center gap-1.5 text-sm font-medium text-slate-300">
+        <a href="#home" data-route="home" class="nav-link px-3.5 py-2 rounded-xl border border-transparent hover:text-white transition">Home</a>
+        <a href="#leagues" data-route="leagues" class="nav-link px-3.5 py-2 rounded-xl border border-transparent hover:text-white transition">Leagues</a>
+        <a href="#roadmap" data-route="roadmap" class="nav-link px-3.5 py-2 rounded-xl border border-transparent hover:text-white transition">Roadmap</a>
+        <a href="#mentor" data-route="mentor" class="nav-link px-3.5 py-2 rounded-xl border border-transparent hover:text-white transition">Mentor</a>
+      </nav>
+
+      <!-- Action Buttons + Mobile Menu Toggle -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <a href="#dashboard" data-route="dashboard" class="nav-link px-3.5 sm:px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-200 bg-white/5 hover:bg-white/10 border border-white/10 transition">
+          Student Portal
+        </a>
+        <a href="#register" class="btn-google-glow px-4 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-white">
+          Register
+        </a>
+        <button onclick="toggleMobileMenu()" class="lg:hidden p-2.5 rounded-xl bg-white/5 border border-white/10 text-slate-200 hover:bg-white/10" aria-label="Toggle Menu">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Dropdown Menu -->
+    <div id="mobile-menu" class="hidden lg:hidden border-t border-white/10 bg-[#08080C]/95 backdrop-blur-xl px-4 py-4 space-y-2">
+      <a href="#home" onclick="closeMobileMenu()" class="block px-4 py-3 rounded-xl text-sm font-semibold text-slate-200 hover:bg-white/5">Home</a>
+      <a href="#leagues" onclick="closeMobileMenu()" class="block px-4 py-3 rounded-xl text-sm font-semibold text-slate-200 hover:bg-white/5">Leagues &amp; XP System</a>
+      <a href="#roadmap" onclick="closeMobileMenu()" class="block px-4 py-3 rounded-xl text-sm font-semibold text-slate-200 hover:bg-white/5">4-Week Roadmap</a>
+      <a href="#mentor" onclick="closeMobileMenu()" class="block px-4 py-3 rounded-xl text-sm font-semibold text-slate-200 hover:bg-white/5">Mentor &amp; Results</a>
+      <a href="#register" onclick="closeMobileMenu()" class="block px-4 py-3 rounded-xl text-sm font-bold text-gblue hover:bg-white/5">Register Now (1,000 BDT)</a>
+      <a href="#dashboard" onclick="closeMobileMenu()" class="block px-4 py-3 rounded-xl text-sm font-semibold text-ggreen hover:bg-white/5">Student Portal</a>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN CONTENT WRAPPER ==================== -->
+  <div class="flex-1 pt-20">
+
+    <!-- ======================================================================= -->
+    <!-- PAGE 1: HOME (#home)                                                    -->
+    <!-- ======================================================================= -->
+    <main id="page-home" class="route-page">
+      <!-- HERO SECTION WITH 3D THREE.JS CONSTELLATION -->
+      <section class="relative min-h-[92vh] flex items-center overflow-hidden py-16 lg:py-24">
+        <canvas id="hero-3d-canvas"></canvas>
+        <div class="absolute inset-0 bg-gradient-to-b from-transparent via-[#050505]/40 to-[#050505] pointer-events-none z-[1]"></div>
+
+        <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 items-center">
+            <!-- Left Copy -->
+            <div class="lg:col-span-7 space-y-7">
+              <div class="inline-flex items-center gap-2.5 px-4 py-2 rounded-full bg-white/5 border border-white/10 backdrop-blur-md">
+                <span class="relative flex h-2.5 w-2.5">
+                  <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-ggreen opacity-75"></span>
+                  <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-ggreen"></span>
+                </span>
+                <span class="text-[11px] sm:text-xs font-semibold tracking-widest uppercase text-slate-200">
+                  GLOBAL COMPETITION COACHING • NEW BATCH ENROLLING NOW
+                </span>
+              </div>
+
+              <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.1] text-white">
+                Climb from Bronze to <span class="google-text-gradient">Global Diamond Top 10</span> on Google Skills.
+              </h1>
+
+              <p class="text-base sm:text-lg text-slate-300 leading-relaxed max-w-2xl">
+                Join a structured, hands-on coaching batch led by <strong class="text-white font-semibold">Safwaan Mustafa</strong> —
+                <span class="text-gblue font-semibold">The Most Prolific, Outstanding, and Rising Google Tech Innovator in Bangladesh</span>,
+                and 2023 Google Cloud Skills Boost Global #1 Champion. Master real Google Cloud &amp; AI skills, optimize your weekly XP strategy, and dominate worldwide leaderboards.
+              </p>
+
+              <div class="flex flex-col sm:flex-row gap-4 pt-2">
+                <a href="#register" class="btn-google-glow px-7 py-4 rounded-2xl text-base font-bold text-white flex items-center justify-center gap-2">
+                  <span>Reserve Your Seat — 1,000 BDT</span>
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+                </a>
+                <a href="#leagues" class="px-7 py-4 rounded-2xl text-base font-semibold text-white bg-white/5 hover:bg-white/10 border border-white/15 backdrop-blur-md flex items-center justify-center gap-2 transition">
+                  <span>Explore Leagues &amp; XP</span>
+                </a>
+              </div>
+
+              <!-- Trust Strip -->
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-6 border-t border-white/10">
+                <div>
+                  <div class="text-2xl sm:text-3xl font-extrabold text-gblue">#1</div>
+                  <div class="text-xs text-slate-400 mt-1">Global Rank (2023 Leagues)</div>
+                </div>
+                <div>
+                  <div class="text-2xl sm:text-3xl font-extrabold text-gred">Top 1–10</div>
+                  <div class="text-xs text-slate-400 mt-1">Finishers Coached</div>
+                </div>
+                <div>
+                  <div class="text-2xl sm:text-3xl font-extrabold text-gyellow">40+</div>
+                  <div class="text-xs text-slate-400 mt-1">Bangladeshi Learners Mentored</div>
+                </div>
+                <div>
+                  <div class="text-2xl sm:text-3xl font-extrabold text-ggreen">140+</div>
+                  <div class="text-xs text-slate-400 mt-1">Google &amp; Meta Certifications</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right Mentor Portrait -->
+            <div class="lg:col-span-5 flex justify-center">
+              <div class="relative w-full max-w-md">
+                <div class="absolute -inset-3 rounded-[2rem] google-aura"></div>
+                <div class="relative rounded-[1.8rem] overflow-hidden bg-surface border border-white/15 shadow-2xl aspect-[4/5]">
+                  <img
+                    src="https://i.postimg.cc/wTfrxhny/web.png"
+                    alt="Safwaan Mustafa - Google Tech Innovator in Bangladesh"
+                    onerror="this.onerror=null;this.src='https://placehold.co/600x750/0A0A0A/4285F4?text=Safwaan+Mustafa';"
+                    class="w-full h-full object-cover object-top"
+                  />
+                  <div class="absolute inset-x-0 bottom-0 h-36 bg-gradient-to-t from-[#050505] via-[#050505]/70 to-transparent"></div>
+                  <div class="absolute bottom-5 left-5 right-5">
+                    <div class="text-xs font-semibold uppercase tracking-widest text-gyellow">Your Mentor</div>
+                    <div class="text-xl font-bold text-white">Safwaan Mustafa</div>
+                    <div class="text-xs text-slate-300">CEO, 1 Million Ltd. • Rising Google Tech Innovator</div>
+                  </div>
+                </div>
+
+                <!-- Floating Badges -->
+                <div class="animate-float-1 absolute -top-4 -left-3 sm:-left-6 px-4 py-2.5 rounded-2xl bg-[#0A0A0A]/90 backdrop-blur-xl border border-gblue/40 shadow-xl flex items-center gap-2.5">
+                  <span class="w-8 h-8 rounded-xl bg-gblue/20 text-gblue flex items-center justify-center font-bold text-sm">🏆</span>
+                  <div>
+                    <div class="text-xs font-bold text-white">2023 Global #1</div>
+                    <div class="text-[10px] text-slate-400">Cloud Skills Leagues</div>
+                  </div>
+                </div>
+
+                <div class="animate-float-2 absolute top-1/3 -right-3 sm:-right-6 px-4 py-2.5 rounded-2xl bg-[#0A0A0A]/90 backdrop-blur-xl border border-ggreen/40 shadow-xl flex items-center gap-2.5">
+                  <span class="w-8 h-8 rounded-xl bg-ggreen/20 text-ggreen flex items-center justify-center font-bold text-sm">✦</span>
+                  <div>
+                    <div class="text-xs font-bold text-white">Google Certified</div>
+                    <div class="text-[10px] text-slate-400">Trainer &amp; Educator</div>
+                  </div>
+                </div>
+
+                <div class="animate-float-3 hidden sm:flex absolute -bottom-4 -right-4 px-4 py-2.5 rounded-2xl bg-[#0A0A0A]/90 backdrop-blur-xl border border-gyellow/40 shadow-xl items-center gap-2.5">
+                  <span class="w-8 h-8 rounded-xl bg-gyellow/20 text-gyellow flex items-center justify-center font-bold text-sm">⚡</span>
+                  <div>
+                    <div class="text-xs font-bold text-white">140+ Certifications</div>
+                    <div class="text-[10px] text-slate-400">Google &amp; Meta</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- WHY JOIN SECTION -->
+      <section class="py-24 bg-[#08080C] border-y border-white/5">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="text-center max-w-3xl mx-auto mb-16">
+            <span class="text-xs font-bold uppercase tracking-widest text-ggreen">The Competitive Edge</span>
+            <h2 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-white mt-3 tracking-tight">
+              Don't Just Grind Randomly. Compete with a Proven Playbook.
+            </h2>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="glass-card tilt-card rounded-3xl p-8">
+              <div class="w-12 h-12 rounded-2xl bg-gblue/15 text-gblue flex items-center justify-center text-xl font-bold mb-5">⚡</div>
+              <h3 class="text-xl font-bold text-white">High-Yield XP Strategy</h3>
+              <p class="text-slate-400 text-sm sm:text-base mt-3 leading-relaxed">
+                Master the exact XP matrix—from 40 XP first-attempt knowledge checks and lab duration bonuses to 20%–40% course and learning-path completion multipliers.
+              </p>
+            </div>
+            <div class="glass-card tilt-card rounded-3xl p-8">
+              <div class="w-12 h-12 rounded-2xl bg-gred/15 text-gred flex items-center justify-center text-xl font-bold mb-5">☁️</div>
+              <h3 class="text-xl font-bold text-white">Hands-On Cloud &amp; AI Mastery</h3>
+              <p class="text-slate-400 text-sm sm:text-base mt-3 leading-relaxed">
+                Build real skills in Google Cloud, Generative AI, and developer tools that immediately elevate your CV, university applications, and tech portfolio.
+              </p>
+            </div>
+            <div class="glass-card tilt-card rounded-3xl p-8">
+              <div class="w-12 h-12 rounded-2xl bg-gyellow/15 text-gyellow flex items-center justify-center text-xl font-bold mb-5">📊</div>
+              <h3 class="text-xl font-bold text-white">Weekly Rank Reviews &amp; Live Coaching</h3>
+              <p class="text-slate-400 text-sm sm:text-base mt-3 leading-relaxed">
+                Get direct guidance on pacing, avoiding demotion zones, and timing your weekly leaderboard pushes with precision.
+              </p>
+            </div>
+            <div class="glass-card tilt-card rounded-3xl p-8">
+              <div class="w-12 h-12 rounded-2xl bg-ggreen/15 text-ggreen flex items-center justify-center text-xl font-bold mb-5">🚀</div>
+              <h3 class="text-xl font-bold text-white">Accountability Cohort</h3>
+              <p class="text-slate-400 text-sm sm:text-base mt-3 leading-relaxed">
+                Compete alongside driven peers from Bangladesh aiming for the exact same global Diamond Top 10 goal.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- WHO IS THIS BATCH FOR -->
+      <section class="py-24">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="text-center max-w-2xl mx-auto mb-14">
+            <span class="text-xs font-bold uppercase tracking-widest text-gyellow">Built For Builders</span>
+            <h2 class="text-3xl sm:text-4xl font-extrabold text-white mt-2">Who Is This Batch For?</h2>
+            <p class="text-slate-400 mt-3 text-sm sm:text-base">No prior coding or cloud engineering degree is required—just a laptop, internet, and drive.</p>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div class="glass-card tilt-card rounded-3xl p-7">
+              <div class="text-2xl mb-4">🎓</div>
+              <h3 class="text-lg font-bold text-white">School, College &amp; University Students</h3>
+              <p class="text-sm text-slate-400 mt-2">Stand out with global competition achievements and verified Google Cloud badges on your resume.</p>
+            </div>
+            <div class="glass-card tilt-card rounded-3xl p-7">
+              <div class="text-2xl mb-4">🤖</div>
+              <h3 class="text-lg font-bold text-white">Aspiring Tech &amp; AI Builders</h3>
+              <p class="text-sm text-slate-400 mt-2">Gain structured, hands-on practice with Google Cloud, Gemini, and modern developer tools.</p>
+            </div>
+            <div class="glass-card tilt-card rounded-3xl p-7">
+              <div class="text-2xl mb-4">🏆</div>
+              <h3 class="text-lg font-bold text-white">Competitive Learners</h3>
+              <p class="text-sm text-slate-400 mt-2">Follow a clear, battle-tested strategy to reach the Diamond League and rank among the world's top scorers.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- INTERACTIVE FAQ ACCORDION (6 Q&As) -->
+      <section class="py-24 bg-[#08080C] border-y border-white/5">
+        <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="text-center mb-14">
+            <span class="text-xs font-bold uppercase tracking-widest text-gblue">Got Questions?</span>
+            <h2 class="text-3xl sm:text-4xl font-extrabold text-white mt-2">Frequently Asked Questions</h2>
+          </div>
+
+          <div class="space-y-4">
+            <div class="faq-item glass-card rounded-2xl">
+              <button onclick="toggleFaq(this)" class="w-full px-6 py-5 text-left flex items-center justify-between gap-4">
+                <span class="font-semibold text-white text-sm sm:text-base">Do I need prior experience with Google Cloud or programming?</span>
+                <svg class="faq-chevron w-5 h-5 text-slate-400 transition-transform shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+              </button>
+              <div class="faq-content px-6 text-sm text-slate-400"><div class="pb-5">No. We start from the ground up in Week 1, guiding you through account setup, introductory modules, and beginner-friendly labs before scaling up to intermediate and advanced challenges.</div></div>
+            </div>
+
+            <div class="faq-item glass-card rounded-2xl">
+              <button onclick="toggleFaq(this)" class="w-full px-6 py-5 text-left flex items-center justify-between gap-4">
+                <span class="font-semibold text-white text-sm sm:text-base">How much time do I need to dedicate each week?</span>
+                <svg class="faq-chevron w-5 h-5 text-slate-400 transition-transform shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+              </button>
+              <div class="faq-content px-6 text-sm text-slate-400"><div class="pb-5">Expect to spend around 4 to 7 hours per week depending on how aggressively you want to push for a Top 1–10 spot in the higher leagues.</div></div>
+            </div>
+
+            <div class="faq-item glass-card rounded-2xl">
+              <button onclick="toggleFaq(this)" class="w-full px-6 py-5 text-left flex items-center justify-between gap-4">
+                <span class="font-semibold text-white text-sm sm:text-base">Is the Google Skills platform free to join?</span>
+                <svg class="faq-chevron w-5 h-5 text-slate-400 transition-transform shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+              </button>
+              <div class="faq-content px-6 text-sm text-slate-400"><div class="pb-5">Creating a Google Skills account and accessing many introductory courses is free, and we will guide you on how to maximize free learning paths, badges, and available credits during the batch.</div></div>
+            </div>
+
+            <div class="faq-item glass-card rounded-2xl">
+              <button onclick="toggleFaq(this)" class="w-full px-6 py-5 text-left flex items-center justify-between gap-4">
+                <span class="font-semibold text-white text-sm sm:text-base">What happens if I miss a week during the competition?</span>
+                <svg class="faq-chevron w-5 h-5 text-slate-400 transition-transform shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+              </button>
+              <div class="faq-content px-6 text-sm text-slate-400"><div class="pb-5">Google Skills allows you to pause without losing your league rank as long as you do not earn any XP after the previous league cycle closes. We cover exact timing rules in Week 1.</div></div>
+            </div>
+
+            <div class="faq-item glass-card rounded-2xl">
+              <button onclick="toggleFaq(this)" class="w-full px-6 py-5 text-left flex items-center justify-between gap-4">
+                <span class="font-semibold text-white text-sm sm:text-base">How do I get my Student Portal login credentials?</span>
+                <svg class="faq-chevron w-5 h-5 text-slate-400 transition-transform shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+              </button>
+              <div class="faq-content px-6 text-sm text-slate-400"><div class="pb-5">The moment you submit your registration form with your bKash Transaction ID (TrxID), our system automatically generates your username (<strong class="text-white">firstname@gskills.com</strong>) and password (<strong class="text-white">gs2027</strong>) and unlocks your Student Dashboard immediately.</div></div>
+            </div>
+
+            <div class="faq-item glass-card rounded-2xl">
+              <button onclick="toggleFaq(this)" class="w-full px-6 py-5 text-left flex items-center justify-between gap-4">
+                <span class="font-semibold text-white text-sm sm:text-base">How do I pay via bKash?</span>
+                <svg class="faq-chevron w-5 h-5 text-slate-400 transition-transform shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+              </button>
+              <div class="faq-content px-6 text-sm text-slate-400"><div class="pb-5">Open bKash, choose <strong>Send Money</strong> to <strong>+8801711396849</strong> for <strong>1,000 BDT + bKash Cashout Charge</strong>, and paste your Transaction ID (TrxID) on the Register page.</div></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- FINAL CTA BANNER -->
+      <section class="py-20">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="glass-card rounded-[2rem] p-10 sm:p-16 text-center relative overflow-hidden">
+            <div class="absolute top-0 inset-x-0 h-1 google-bar-gradient"></div>
+            <h2 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-white tracking-tight">
+              Ready to Put Your Name on the Global Leaderboard?
+            </h2>
+            <p class="text-slate-300 mt-4 max-w-2xl mx-auto text-base sm:text-lg">
+              Lock in your seat today for <strong class="text-white">1,000 BDT (+ bKash cashout charge)</strong> and get instant access to your Student Command Center.
+            </p>
+            <div class="mt-8">
+              <a href="#register" class="btn-google-glow px-8 py-4 rounded-2xl text-base font-bold text-white inline-flex items-center gap-2">
+                <span>Join the Next Batch Now</span>
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ======================================================================= -->
+    <!-- PAGE 2: LEAGUES & XP SYSTEM (#leagues)                                  -->
+    <!-- ======================================================================= -->
+    <section id="page-leagues" class="route-page hidden py-16">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-20">
+        <!-- Header -->
+        <div class="text-center max-w-3xl mx-auto">
+          <span class="text-xs font-bold uppercase tracking-widest text-gblue">The Worldwide Arena</span>
+          <h1 class="text-3xl sm:text-5xl font-extrabold text-white mt-3 tracking-tight">Leagues &amp; XP Scoring System</h1>
+          <p class="text-slate-400 mt-4 text-base sm:text-lg">
+            Every weekly cycle resets to zero points. Understand the 4-tier climb, exact XP multipliers, and pacing tactics that separate Top 1–10 finishers from the crowd.
+          </p>
+        </div>
+
+        <!-- 4-Tier Climb -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div class="glass-card tilt-card rounded-3xl p-7 border-t-2 border-t-amber-600/80">
+            <div class="w-12 h-12 rounded-2xl bg-amber-600/20 text-amber-400 flex items-center justify-center text-2xl mb-5">🥉</div>
+            <div class="text-xs font-bold uppercase tracking-widest text-amber-400">Tier 01</div>
+            <h3 class="text-xl font-bold text-white mt-1">Bronze League</h3>
+            <p class="text-sm text-slate-400 mt-3 leading-relaxed">All players start here. Finish in the <strong class="text-white">Top 10</strong> to promote to Silver.</p>
+            <div class="mt-6 pt-4 border-t border-white/10 text-xs font-medium text-ggreen">● No demotion risk</div>
+          </div>
+
+          <div class="glass-card tilt-card rounded-3xl p-7 border-t-2 border-t-slate-300/80">
+            <div class="w-12 h-12 rounded-2xl bg-slate-300/15 text-slate-200 flex items-center justify-center text-2xl mb-5">🥈</div>
+            <div class="text-xs font-bold uppercase tracking-widest text-slate-300">Tier 02</div>
+            <h3 class="text-xl font-bold text-white mt-1">Silver League</h3>
+            <p class="text-sm text-slate-400 mt-3 leading-relaxed">Intermediate labs &amp; first-attempt quizzes. Finish <strong class="text-white">Top 10</strong> to promote to Gold.</p>
+            <div class="mt-6 pt-4 border-t border-white/10 text-xs font-medium text-gyellow">● Bottom 5 demote to Bronze</div>
+          </div>
+
+          <div class="glass-card tilt-card rounded-3xl p-7 border-t-2 border-t-gyellow/80">
+            <div class="w-12 h-12 rounded-2xl bg-gyellow/20 text-gyellow flex items-center justify-center text-2xl mb-5">🥇</div>
+            <div class="text-xs font-bold uppercase tracking-widest text-gyellow">Tier 03</div>
+            <h3 class="text-xl font-bold text-white mt-1">Gold League</h3>
+            <p class="text-sm text-slate-400 mt-3 leading-relaxed">Multiplier territory. Finish in the <strong class="text-white">Top 10</strong> to enter the elite Diamond League.</p>
+            <div class="mt-6 pt-4 border-t border-white/10 text-xs font-medium text-gred">● Bottom 5 demote to Silver</div>
+          </div>
+
+          <div class="glass-card tilt-card rounded-3xl p-7 border-t-2 border-t-gblue shadow-[0_0_40px_rgba(66,133,244,0.18)]">
+            <div class="w-12 h-12 rounded-2xl bg-gblue/20 text-gblue flex items-center justify-center text-2xl mb-5">💎</div>
+            <div class="text-xs font-bold uppercase tracking-widest text-gblue">Tier 04 • Elite</div>
+            <h3 class="text-xl font-bold text-white mt-1">Diamond League</h3>
+            <p class="text-sm text-slate-300 mt-3 leading-relaxed">Compete against top learners worldwide for <strong class="text-white">#1–10 global leaderboard spots</strong>.</p>
+            <div class="mt-6 pt-4 border-t border-white/10 text-xs font-medium text-gblue">● Bottom 5 demote to Gold</div>
+          </div>
+        </div>
+
+        <!-- XP Scoring Matrix -->
+        <div class="glass-card rounded-3xl p-8 sm:p-10">
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-white mb-6">XP Scoring Matrix &amp; Multipliers</h2>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-sm">
+              <thead>
+                <tr class="border-b border-white/10 text-xs uppercase tracking-wider text-slate-400">
+                  <th class="py-4 px-4">Activity Type</th>
+                  <th class="py-4 px-4">XP Reward / Bonus</th>
+                  <th class="py-4 px-4">Pro Strategy</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-white/5">
+                <tr>
+                  <td class="py-4 px-4 font-bold text-white">Knowledge Checks (1st Attempt)</td>
+                  <td class="py-4 px-4 text-ggreen font-bold">40 XP Max</td>
+                  <td class="py-4 px-4 text-slate-300">Read module summaries carefully—retakes yield lower XP.</td>
+                </tr>
+                <tr>
+                  <td class="py-4 px-4 font-bold text-white">Hands-On Cloud Labs</td>
+                  <td class="py-4 px-4 text-gblue font-bold">Duration-Scaled XP</td>
+                  <td class="py-4 px-4 text-slate-300">Longer intermediate/advanced labs grant massive base XP payouts.</td>
+                </tr>
+                <tr>
+                  <td class="py-4 px-4 font-bold text-white">Course Completion Bonus</td>
+                  <td class="py-4 px-4 text-gyellow font-bold">+20% Bonus XP</td>
+                  <td class="py-4 px-4 text-slate-300">Finish every module in a course to trigger the automatic multiplier.</td>
+                </tr>
+                <tr>
+                  <td class="py-4 px-4 font-bold text-white">Learning Path Completion</td>
+                  <td class="py-4 px-4 text-gred font-bold">+40% Bonus XP</td>
+                  <td class="py-4 px-4 text-slate-300">Time your final path module during Gold/Diamond sprint weeks.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Pause Strategy & Weekly Pacing -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div class="glass-card rounded-3xl p-7 border-l-4 border-l-gblue">
+            <div class="text-xs font-bold uppercase tracking-widest text-gblue">Monday Reset</div>
+            <h3 class="text-lg font-bold text-white mt-2">Strategic Entry Timing</h3>
+            <p class="text-sm text-slate-400 mt-2">Don't rush into the first minute of reset if you want a balanced bracket. Enter when you have a dedicated 60-minute focus block.</p>
+          </div>
+          <div class="glass-card rounded-3xl p-7 border-l-4 border-l-gyellow">
+            <div class="text-xs font-bold uppercase tracking-widest text-gyellow">Mid-Week Buffer</div>
+            <h3 class="text-lg font-bold text-white mt-2">Build an Unbreakable Lead</h3>
+            <p class="text-sm text-slate-400 mt-2">Accumulate steady XP Wednesday–Friday using short labs and 40 XP checks so you never panic near the demotion zone.</p>
+          </div>
+          <div class="glass-card rounded-3xl p-7 border-l-4 border-l-ggreen">
+            <div class="text-xs font-bold uppercase tracking-widest text-ggreen">The Pause Strategy</div>
+            <h3 class="text-lg font-bold text-white mt-2">Protect Your Rank When Busy</h3>
+            <p class="text-sm text-slate-400 mt-2">If you have exams, earn 0 XP after a cycle closes. You won't be placed in a new leaderboard until you earn your first point again.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================= -->
+    <!-- PAGE 3: 4-WEEK ROADMAP & SYLLABUS (#roadmap)                            -->
+    <!-- ======================================================================= -->
+    <section id="page-roadmap" class="route-page hidden py-16">
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-14">
+        <div class="text-center max-w-3xl mx-auto">
+          <span class="text-xs font-bold uppercase tracking-widest text-gyellow">4-Week Blueprint</span>
+          <h1 class="text-3xl sm:text-5xl font-extrabold text-white mt-3 tracking-tight">Your Step-by-Step Path to Diamond Top 10</h1>
+          <p class="text-slate-400 mt-4 text-base sm:text-lg">Every week has clear XP targets, live coaching checkpoints, and verified Google Cloud &amp; AI skill badges.</p>
+        </div>
+
+        <div class="space-y-6">
+          <!-- Week 1 -->
+          <div class="glass-card rounded-3xl p-8 border-l-4 border-l-gblue">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <span class="px-3 py-1 rounded-full bg-gblue/20 text-gblue text-xs font-bold uppercase">Week 1 • Google Blue</span>
+              <span class="text-xs font-semibold text-slate-400">Target: 2,500+ XP • Bronze → Silver</span>
+            </div>
+            <h3 class="text-2xl font-bold text-white">Foundation &amp; Bronze Breakout</h3>
+            <p class="text-slate-300 text-sm sm:text-base mt-2">Account setup, public profile optimization, mastering the XP scoring matrix, and securing a comfortable Top 10 promotion out of Bronze.</p>
+            <div class="mt-4 flex flex-wrap gap-2 text-xs">
+              <span class="px-3 py-1 rounded-lg bg-white/5 border border-white/10 text-slate-300">Badge: Intro to Generative AI</span>
+              <span class="px-3 py-1 rounded-lg bg-white/5 border border-white/10 text-slate-300">Badge: Google Cloud Essentials</span>
+            </div>
+          </div>
+
+          <!-- Week 2 -->
+          <div class="glass-card rounded-3xl p-8 border-l-4 border-l-gred">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <span class="px-3 py-1 rounded-full bg-gred/20 text-gred text-xs font-bold uppercase">Week 2 • Google Red</span>
+              <span class="text-xs font-semibold text-slate-400">Target: 4,500+ XP • Silver → Gold</span>
+            </div>
+            <h3 class="text-2xl font-bold text-white">Silver Acceleration</h3>
+            <p class="text-slate-300 text-sm sm:text-base mt-2">Tackling introductory and intermediate labs efficiently, acing knowledge checks on the first try for maximum 40 XP payouts, and locking in Gold promotion.</p>
+            <div class="mt-4 flex flex-wrap gap-2 text-xs">
+              <span class="px-3 py-1 rounded-lg bg-white/5 border border-white/10 text-slate-300">Badge: Prompt Design in Vertex AI</span>
+              <span class="px-3 py-1 rounded-lg bg-white/5 border border-white/10 text-slate-300">Badge: Cloud Storage &amp; IAM</span>
+            </div>
+          </div>
+
+          <!-- Week 3 -->
+          <div class="glass-card rounded-3xl p-8 border-l-4 border-l-gyellow">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <span class="px-3 py-1 rounded-full bg-gyellow/20 text-gyellow text-xs font-bold uppercase">Week 3 • Google Yellow</span>
+              <span class="text-xs font-semibold text-slate-400">Target: 7,000+ XP • Gold → Diamond</span>
+            </div>
+            <h3 class="text-2xl font-bold text-white">Gold Strategy &amp; Course Multipliers</h3>
+            <p class="text-slate-300 text-sm sm:text-base mt-2">Leveraging full course (+20%) and learning-path (+40%) completion bonuses to outpace global competitors and break into Diamond.</p>
+            <div class="mt-4 flex flex-wrap gap-2 text-xs">
+              <span class="px-3 py-1 rounded-lg bg-white/5 border border-white/10 text-slate-300">Badge: Gemini API &amp; Multimodal AI</span>
+              <span class="px-3 py-1 rounded-lg bg-white/5 border border-white/10 text-slate-300">Badge: Serverless Cloud Run</span>
+            </div>
+          </div>
+
+          <!-- Week 4 -->
+          <div class="glass-card rounded-3xl p-8 border-l-4 border-l-ggreen">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <span class="px-3 py-1 rounded-full bg-ggreen/20 text-ggreen text-xs font-bold uppercase">Week 4 • Google Green</span>
+              <span class="text-xs font-semibold text-slate-400">Target: 10,000+ XP • Diamond Top 1–10</span>
+            </div>
+            <h3 class="text-2xl font-bold text-white">Diamond Top 10 Push</h3>
+            <p class="text-slate-300 text-sm sm:text-base mt-2">High-efficiency sprint tactics, advanced lab workflows, Sunday defense strategy, and sustaining your rank at the top of the global Diamond League.</p>
+            <div class="mt-4 flex flex-wrap gap-2 text-xs">
+              <span class="px-3 py-1 rounded-lg bg-white/5 border border-white/10 text-slate-300">Deliverable: Verified Diamond Top 10 Rank</span>
+              <span class="px-3 py-1 rounded-lg bg-white/5 border border-white/10 text-slate-300">Deliverable: Portfolio-Ready Cloud Profile</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="text-center pt-4">
+          <a href="#register" class="btn-google-glow px-8 py-4 rounded-2xl text-base font-bold text-white inline-flex items-center gap-2">
+            Start Week 1 — Register Now
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================= -->
+    <!-- PAGE 4: MENTOR & STUDENT RESULTS (#mentor)                              -->
+    <!-- ======================================================================= -->
+    <section id="page-mentor" class="route-page hidden py-16">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-20">
+        <!-- Mentor Spotlight -->
+        <div class="glass-card rounded-[2rem] p-8 sm:p-12 lg:p-16">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+            <div class="lg:col-span-5">
+              <div class="relative rounded-3xl overflow-hidden border border-white/15 aspect-[4/5] max-w-sm mx-auto">
+                <img
+                  src="https://i.postimg.cc/wTfrxhny/web.png"
+                  alt="Safwaan Mustafa"
+                  onerror="this.onerror=null;this.src='https://placehold.co/600x750/0A0A0A/4285F4?text=Safwaan+Mustafa';"
+                  class="w-full h-full object-cover object-top"
+                />
+              </div>
+            </div>
+
+            <div class="lg:col-span-7 space-y-6">
+              <span class="inline-flex px-3.5 py-1.5 rounded-full bg-gblue/15 border border-gblue/30 text-gblue text-xs font-bold uppercase tracking-wider">Meet Your Mentor</span>
+              <h1 class="text-3xl sm:text-5xl font-extrabold text-white tracking-tight">Safwaan Mustafa</h1>
+              <p class="text-base sm:text-xl font-bold google-text-gradient">
+                The Most Prolific, Outstanding, and Rising Google Tech Innovator in Bangladesh.
+              </p>
+              <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
+                Safwaan Mustafa is the CEO of <strong class="text-white">1 Million Ltd.</strong>, the first and youngest <strong class="text-white">Google Certified Educator and Google Certified Trainer in Bangladesh</strong>, and a veteran mentor who has trained over <strong class="text-white">20,000 learners across 50+ workshops</strong> on AI, tech, and digital skills.
+              </p>
+              <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
+                In 2023, Safwaan ranked <strong class="text-white">#1 globally across all Google Cloud Skills Boost leagues</strong>. Since then, he has coached <strong class="text-white">40+ Bangladeshi learners</strong>—guiding multiple students to <strong class="text-white">Top 1–10 global leaderboard finishes</strong>—and led the creation of <strong class="text-white">100 AI prototypes</strong> powered by Google Gemini, Google AI Studio, and Firebase.
+              </p>
+
+              <div class="flex flex-wrap gap-2.5">
+                <span class="px-3.5 py-1.5 rounded-xl bg-white/5 border border-white/10 text-xs font-semibold text-slate-200">🏆 2023 Global #1 Champion</span>
+                <span class="px-3.5 py-1.5 rounded-xl bg-white/5 border border-white/10 text-xs font-semibold text-slate-200">✦ Google Certified Trainer</span>
+                <span class="px-3.5 py-1.5 rounded-xl bg-white/5 border border-white/10 text-xs font-semibold text-slate-200">📜 140+ Google &amp; Meta Certs</span>
+                <span class="px-3.5 py-1.5 rounded-xl bg-white/5 border border-white/10 text-xs font-semibold text-slate-200">🤖 100+ Gemini AI Prototypes</span>
+              </div>
+
+              <div class="pt-2">
+                <a href="https://safwaanmustafa.com" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 text-sm font-bold text-gblue hover:text-blue-400 transition">
+                  <span>Visit Portfolio: safwaanmustafa.com</span>
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Student Results Bento Grid -->
+        <div>
+          <div class="text-center max-w-3xl mx-auto mb-12">
+            <span class="text-xs font-bold uppercase tracking-widest text-gred">Proven Track Record</span>
+            <h2 class="text-3xl sm:text-4xl font-extrabold text-white mt-2">Our Students Dominate the Global Top 10</h2>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div class="glass-card tilt-card rounded-3xl p-7">
+              <div class="flex items-center justify-between mb-5">
+                <span class="px-3 py-1 rounded-full bg-gblue/20 text-gblue text-xs font-bold">💎 Diamond Rank #2</span>
+                <span class="text-xs text-slate-400">Alumni</span>
+              </div>
+              <p class="text-slate-300 text-sm leading-relaxed italic">
+                "Using Safwaan bhai's 40 XP first-attempt strategy and path multipliers, I jumped from Silver to Diamond #2 globally in Week 4!"
+              </p>
+              <div class="mt-6 pt-4 border-t border-white/10 font-bold text-sm text-white">Tahmid R. <span class="block text-xs font-normal text-slate-400">CS Undergrad, Dhaka</span></div>
+            </div>
+
+            <div class="glass-card tilt-card rounded-3xl p-7">
+              <div class="flex items-center justify-between mb-5">
+                <span class="px-3 py-1 rounded-full bg-ggreen/20 text-ggreen text-xs font-bold">💎 Diamond Rank #5</span>
+                <span class="text-xs text-slate-400">Alumni</span>
+              </div>
+              <p class="text-slate-300 text-sm leading-relaxed italic">
+                "Not only did I finish Top 5 in the global Diamond League, I also earned 12 verified Google Cloud &amp; GenAI skill badges for my resume."
+              </p>
+              <div class="mt-6 pt-4 border-t border-white/10 font-bold text-sm text-white">Nafisa S. <span class="block text-xs font-normal text-slate-400">University Student, Chattogram</span></div>
+            </div>
+
+            <div class="glass-card tilt-card rounded-3xl p-7">
+              <div class="flex items-center justify-between mb-5">
+                <span class="px-3 py-1 rounded-full bg-gyellow/20 text-gyellow text-xs font-bold">💎 Diamond Rank #1</span>
+                <span class="text-xs text-slate-400">Alumni</span>
+              </div>
+              <p class="text-slate-300 text-sm leading-relaxed italic">
+                "I started with zero cloud experience. The weekly rank reviews and cohort accountability took me all the way to #1 in my Diamond group."
+              </p>
+              <div class="mt-6 pt-4 border-t border-white/10 font-bold text-sm text-white">Arafat K. <span class="block text-xs font-normal text-slate-400">College Student, Sylhet</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================= -->
+    <!-- PAGE 5: REGISTER & bKASH PAYMENT (#register)                            -->
+    <!-- ======================================================================= -->
+    <section id="page-register" class="route-page hidden py-16">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <!-- Registration Form Grid -->
+        <div id="register-form-container" class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          <!-- Left: bKash Instructions -->
+          <div class="lg:col-span-5 glass-card rounded-3xl p-7 sm:p-8 border-t-4 border-t-[#E2136E]">
+            <div class="flex items-center justify-between mb-5">
+              <span class="px-3 py-1 rounded-full bg-[#E2136E]/20 text-[#FF4D97] text-xs font-bold uppercase tracking-wider">bKash Payment</span>
+              <span class="text-xs font-semibold text-slate-400">Step 1 of 2</span>
+            </div>
+
+            <h2 class="text-2xl font-extrabold text-white">Registration Fee</h2>
+            <div class="mt-2 flex items-baseline gap-2">
+              <span class="text-4xl font-extrabold text-white">1,000 BDT</span>
+              <span class="text-xs font-medium text-gyellow">+ bKash Cashout Charge</span>
+            </div>
+
+            <div class="mt-6 p-4 rounded-2xl bg-white/5 border border-white/15">
+              <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">bKash Personal Number (Send Money)</div>
+              <div class="mt-2 flex items-center justify-between gap-3">
+                <span class="text-xl sm:text-2xl font-extrabold tracking-wider text-white">+8801711396849</span>
+                <button type="button" onclick="copyText('+8801711396849', 'Copied bKash Number: +8801711396849')" class="px-3.5 py-2 rounded-xl bg-[#E2136E] hover:bg-[#c91061] text-white text-xs font-bold transition shrink-0">
+                  Copy Number
+                </button>
+              </div>
+            </div>
+
+            <div class="mt-6 space-y-4 text-sm text-slate-300">
+              <div class="flex gap-3">
+                <span class="w-6 h-6 rounded-full bg-gblue/20 text-gblue font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">1</span>
+                <p>Open your bKash app and select <strong class="text-white">"Send Money"</strong>.</p>
+              </div>
+              <div class="flex gap-3">
+                <span class="w-6 h-6 rounded-full bg-gyellow/20 text-gyellow font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">2</span>
+                <p>Send <strong class="text-white">1,000 BDT + Cashout Charge</strong> to <strong class="text-white">+8801711396849</strong>.</p>
+              </div>
+              <div class="flex gap-3">
+                <span class="w-6 h-6 rounded-full bg-ggreen/20 text-ggreen font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">3</span>
+                <p>Enter your <strong class="text-white">bKash Transaction ID (TrxID)</strong> in the form to instantly receive your Student Portal login credentials.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Form -->
+          <div class="lg:col-span-7 glass-card rounded-3xl p-7 sm:p-9">
+            <div class="mb-6">
+              <span class="text-xs font-bold uppercase tracking-widest text-gblue">Step 2 of 2 • Instant Access</span>
+              <h2 class="text-2xl sm:text-3xl font-extrabold text-white mt-1">Register for the Mastery Batch</h2>
+              <p class="text-sm text-slate-400 mt-1">Your <strong class="text-slate-200">@gskills.com</strong> username and password will be generated immediately after submission.</p>
+            </div>
+
+            <form id="registration-form" onsubmit="handleRegistration(event)" class="space-y-5">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-300 mb-2">Full Name *</label>
+                  <input type="text" id="reg-name" required placeholder="e.g., Tanvir Ahmed" class="w-full px-4 py-3.5 rounded-xl bg-white/5 border border-white/10 text-white text-sm focus:outline-none focus:border-gblue" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-300 mb-2">Phone / WhatsApp Number *</label>
+                  <input type="tel" id="reg-phone" required placeholder="e.g., 017XXXXXXXX" class="w-full px-4 py-3.5 rounded-xl bg-white/5 border border-white/10 text-white text-sm focus:outline-none focus:border-gblue" />
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-2">Email Address *</label>
+                <input type="email" id="reg-email" required placeholder="you@example.com" class="w-full px-4 py-3.5 rounded-xl bg-white/5 border border-white/10 text-white text-sm focus:outline-none focus:border-gblue" />
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-2">Google Skills Public Profile URL (Optional)</label>
+                <input type="url" id="reg-profile" placeholder="https://www.cloudskillsboost.google/public_profiles/..." class="w-full px-4 py-3.5 rounded-xl bg-white/5 border border-white/10 text-white text-sm focus:outline-none focus:border-gblue" />
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-gyellow mb-2">bKash Transaction ID (TrxID) * <span class="text-slate-400 font-normal">(Required to unlock access)</span></label>
+                <input type="text" id="reg-trxid" required minlength="6" placeholder="e.g., BKH9X2M4P1" class="w-full px-4 py-3.5 rounded-xl bg-gyellow/5 border border-gyellow/40 text-white text-sm font-mono uppercase focus:outline-none focus:border-gyellow" />
+              </div>
+
+              <button type="submit" id="reg-submit-btn" class="w-full btn-google-glow py-4 rounded-2xl text-base font-bold text-white">
+                Complete Registration &amp; Generate Login Credentials
+              </button>
+            </form>
+          </div>
+        </div>
+
+        <!-- CELEBRATORY INSTANT ACCESS CREDENTIALS CARD -->
+        <div id="register-success-card" class="hidden max-w-2xl mx-auto glass-card rounded-[2rem] p-8 sm:p-12 text-center border-t-4 border-t-ggreen">
+          <div class="w-16 h-16 rounded-2xl bg-ggreen/20 text-ggreen flex items-center justify-center text-3xl mx-auto mb-5">🎉</div>
+          <span class="px-3.5 py-1 rounded-full bg-ggreen/20 text-ggreen text-xs font-bold uppercase tracking-wider">Registration Successful</span>
+          <h2 class="text-2xl sm:text-4xl font-extrabold text-white mt-3">Your Student Portal Is Ready!</h2>
+          <p class="text-sm text-slate-300 mt-2">Save your auto-generated login credentials below. You are already logged in and ready to start.</p>
+
+          <div class="mt-8 space-y-4 text-left">
+            <div class="p-4 rounded-2xl bg-white/5 border border-white/15 flex items-center justify-between gap-3">
+              <div>
+                <div class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Auto-Generated Username</div>
+                <div id="gen-username" class="text-lg sm:text-xl font-extrabold text-gblue font-mono mt-0.5">student@gskills.com</div>
+              </div>
+              <button onclick="copyText(document.getElementById('gen-username').textContent, 'Username copied!')" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold text-white transition">Copy</button>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-white/5 border border-white/15 flex items-center justify-between gap-3">
+              <div>
+                <div class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Password</div>
+                <div id="gen-password" class="text-lg sm:text-xl font-extrabold text-ggreen font-mono mt-0.5">gs2027</div>
+              </div>
+              <button onclick="copyText('gs2027', 'Password copied!')" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold text-white transition">Copy</button>
+            </div>
+          </div>
+
+          <div class="mt-8 flex flex-col sm:flex-row gap-3 justify-center">
+            <a href="#dashboard" class="btn-google-glow px-8 py-4 rounded-2xl text-sm sm:text-base font-bold text-white">
+              Enter Student Dashboard →
+            </a>
+            <button onclick="resetRegistrationView()" class="px-6 py-4 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 text-sm font-semibold text-slate-300">
+              Register Another Student
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================= -->
+    <!-- PAGE 6: STUDENT DASHBOARD (#dashboard)                                  -->
+    <!-- ======================================================================= -->
+    <section id="page-dashboard" class="route-page hidden py-16">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+
+        <!-- STUDENT LOGIN VIEW -->
+        <div id="student-login-panel" class="max-w-md mx-auto glass-card rounded-3xl p-8 sm:p-10 mt-6">
+          <div class="text-center mb-8">
+            <div class="w-12 h-12 rounded-2xl bg-gblue/20 text-gblue flex items-center justify-center text-xl mx-auto mb-4">🎓</div>
+            <h2 class="text-2xl font-extrabold text-white">Student Portal Login</h2>
+            <p class="text-xs text-slate-400 mt-1">Sign in with your <span class="text-gblue font-mono">(firstname)@gskills.com</span> username &amp; password.</p>
+          </div>
+
+          <form onsubmit="handleStudentLogin(event)" class="space-y-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1.5">Username</label>
+              <input type="text" id="stu-login-username" required placeholder="firstname@gskills.com" class="w-full px-4 py-3.5 rounded-xl bg-white/5 border border-white/10 text-white text-sm font-mono focus:outline-none focus:border-gblue" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1.5">Password</label>
+              <input type="password" id="stu-login-password" required placeholder="gs2027" class="w-full px-4 py-3.5 rounded-xl bg-white/5 border border-white/10 text-white text-sm focus:outline-none focus:border-gblue" />
+            </div>
+            <button type="submit" class="w-full btn-google-glow py-3.5 rounded-xl text-sm font-bold text-white">
+              Access Student Command Center
+            </button>
+          </form>
+
+          <div class="mt-6 text-center text-xs text-slate-400">
+            Not enrolled yet? <a href="#register" class="text-gblue font-semibold hover:underline">Register &amp; Get Instant Credentials</a>
+          </div>
+        </div>
+
+        <!-- UNLOCKED STUDENT COMMAND CENTER -->
+        <div id="student-dashboard-panel" class="hidden space-y-8">
+          <!-- Welcome Header -->
+          <div class="glass-card rounded-3xl p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+            <div>
+              <div class="text-xs font-bold uppercase tracking-widest text-ggreen">Student Command Center • Active</div>
+              <h2 class="text-2xl sm:text-3xl font-extrabold text-white mt-1">Welcome, <span id="stu-dash-name">Student</span></h2>
+              <div class="flex flex-wrap items-center gap-2 mt-2">
+                <span class="px-3 py-1 rounded-lg bg-gblue/15 border border-gblue/30 text-xs font-mono text-gblue">
+                  User: <strong id="stu-dash-username"></strong>
+                </span>
+                <span class="px-3 py-1 rounded-lg bg-ggreen/15 border border-ggreen/30 text-xs font-mono text-ggreen">
+                  Pass: <strong>gs2027</strong>
+                </span>
+                <span class="px-3 py-1 rounded-lg bg-gyellow/15 border border-gyellow/30 text-xs font-mono text-gyellow">
+                  TrxID: <strong id="stu-dash-trxid"></strong>
+                </span>
+              </div>
+            </div>
+            <button onclick="logoutStudent()" class="px-4 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-semibold text-slate-300 self-start lg:self-auto transition">
+              Logout
+            </button>
+          </div>
+
+          <!-- Announcements Feed -->
+          <div class="glass-card rounded-3xl p-6 sm:p-8">
+            <h3 class="text-lg font-bold text-white flex items-center gap-2 mb-4"><span>📢</span> Live Batch Announcements</h3>
+            <div id="stu-announcements-list" class="space-y-3"></div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            <!-- Left 7 Cols: Live Classes + Materials -->
+            <div class="lg:col-span-7 space-y-8">
+              <div class="glass-card rounded-3xl p-6 sm:p-8">
+                <h3 class="text-lg font-bold text-white flex items-center gap-2 mb-5"><span>🎥</span> Live Class Hub</h3>
+                <div id="stu-classes-list" class="space-y-4"></div>
+              </div>
+
+              <div class="glass-card rounded-3xl p-6 sm:p-8">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+                  <h3 class="text-lg font-bold text-white flex items-center gap-2"><span>📚</span> Materials &amp; Playbook Library</h3>
+                  <select id="stu-mat-filter" onchange="renderStudentMaterials()" class="px-3.5 py-2 rounded-xl bg-surface border border-white/15 text-xs text-slate-200 focus:outline-none">
+                    <option value="All">All Weeks</option>
+                    <option value="Week 1">Week 1</option>
+                    <option value="Week 2">Week 2</option>
+                    <option value="Week 3">Week 3</option>
+                    <option value="Week 4">Week 4</option>
+                    <option value="General">General</option>
+                  </select>
+                </div>
+                <div id="stu-materials-list" class="space-y-3"></div>
+              </div>
+            </div>
+
+            <!-- Right 5 Cols: XP Tracker + Checklist + Launchpad -->
+            <div class="lg:col-span-5 space-y-8">
+              <!-- Weekly XP & League Tracker -->
+              <div class="glass-card rounded-3xl p-6 sm:p-8">
+                <h3 class="text-lg font-bold text-white flex items-center gap-2 mb-4"><span>⚡</span> Weekly XP &amp; League Tracker</h3>
+                <div class="space-y-4">
+                  <div>
+                    <label class="block text-xs text-slate-400 mb-1">Current League</label>
+                    <select id="xp-league-select" onchange="saveStudentProgress()" class="w-full px-3.5 py-2.5 rounded-xl bg-surface border border-white/15 text-sm text-white">
+                      <option value="Bronze">🥉 Bronze League</option>
+                      <option value="Silver">🥈 Silver League</option>
+                      <option value="Gold">🥇 Gold League</option>
+                      <option value="Diamond">💎 Diamond League</option>
+                    </select>
+                  </div>
+                  <div class="grid grid-cols-2 gap-3">
+                    <div>
+                      <label class="block text-xs text-slate-400 mb-1">Weekly XP</label>
+                      <input type="number" id="xp-current" min="0" onchange="saveStudentProgress()" class="w-full px-3.5 py-2.5 rounded-xl bg-white/5 border border-white/15 text-sm text-white" />
+                    </div>
+                    <div>
+                      <label class="block text-xs text-slate-400 mb-1">Target Rank (#)</label>
+                      <input type="number" id="xp-target-rank" min="1" max="50" onchange="saveStudentProgress()" class="w-full px-3.5 py-2.5 rounded-xl bg-white/5 border border-white/15 text-sm text-white" />
+                    </div>
+                  </div>
+                  <div>
+                    <div class="flex justify-between text-xs mb-1.5">
+                      <span class="text-slate-400">Weekly XP Progress (vs 5,000 XP Goal)</span>
+                      <span id="xp-percent-label" class="font-bold text-white">0%</span>
+                    </div>
+                    <div class="w-full h-3 rounded-full bg-white/10 overflow-hidden">
+                      <div id="xp-progress-bar" class="h-full google-bar-gradient transition-all duration-500" style="width: 0%"></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 4-Week Checklist -->
+              <div class="glass-card rounded-3xl p-6 sm:p-8">
+                <h3 class="text-lg font-bold text-white flex items-center gap-2 mb-4"><span>✅</span> 4-Week League Checklist</h3>
+                <div id="stu-checklist" class="space-y-3 text-sm"></div>
+              </div>
+
+              <!-- Quick Launchpad -->
+              <div class="glass-card rounded-3xl p-6 sm:p-8">
+                <h3 class="text-lg font-bold text-white flex items-center gap-2 mb-4"><span>🚀</span> Quick Launchpad</h3>
+                <div class="space-y-2.5">
+                  <a href="https://www.cloudskillsboost.google" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between p-3.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-sm font-medium text-white transition">
+                    <span>Google Skills Platform</span><span>↗</span>
+                  </a>
+                  <a id="stu-profile-link" href="https://www.cloudskillsboost.google" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between p-3.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-sm font-medium text-white transition">
+                    <span>My Saved Public Profile</span><span>↗</span>
+                  </a>
+                  <a href="https://safwaanmustafa.com" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between p-3.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-sm font-medium text-white transition">
+                    <span>Safwaan Mustafa Portfolio</span><span>↗</span>
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================= -->
+    <!-- PAGE 7: ADMIN PORTAL (#admin)                                           -->
+    <!-- ======================================================================= -->
+    <section id="page-admin" class="route-page hidden py-16">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+
+        <!-- ADMIN LOGIN -->
+        <div id="admin-login-panel" class="max-w-md mx-auto glass-card rounded-3xl p-8 sm:p-10 mt-6 border-t-4 border-t-gred">
+          <div class="text-center mb-8">
+            <div class="w-12 h-12 rounded-2xl bg-gred/20 text-gred flex items-center justify-center text-xl mx-auto mb-4">🛡️</div>
+            <h2 class="text-2xl font-extrabold text-white">Admin Portal</h2>
+            <p class="text-xs text-slate-400 mt-1">Authorized access for Safwaan Mustafa's Coaching Team.</p>
+          </div>
+
+          <form onsubmit="handleAdminLogin(event)" class="space-y-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1.5">Admin Email</label>
+              <input type="email" id="admin-email" required placeholder="safwaan@1mltd.org" class="w-full px-4 py-3.5 rounded-xl bg-white/5 border border-white/10 text-white text-sm focus:outline-none focus:border-gblue" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1.5">Password</label>
+              <input type="password" id="admin-password" required placeholder="••••" class="w-full px-4 py-3.5 rounded-xl bg-white/5 border border-white/10 text-white text-sm focus:outline-none focus:border-gblue" />
+            </div>
+            <button type="submit" class="w-full btn-google-glow py-3.5 rounded-xl text-sm font-bold text-white">
+              Sign In to Admin Command Center
+            </button>
+          </form>
+        </div>
+
+        <!-- ADMIN COMMAND CENTER -->
+        <div id="admin-dashboard-panel" class="hidden space-y-8">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-widest text-gred">Admin Command Center • Live Firestore</span>
+              <h2 class="text-2xl sm:text-3xl font-extrabold text-white">Students, Materials &amp; Live Classes</h2>
+            </div>
+            <button onclick="logoutAdmin()" class="px-4 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-semibold text-slate-300 self-start sm:self-auto">
+              Logout Admin
+            </button>
+          </div>
+
+          <!-- KPI Cards -->
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="glass-card rounded-2xl p-5 border-l-2 border-l-gblue">
+              <div class="text-xs text-slate-400">Total Registered Students</div>
+              <div id="kpi-students" class="text-2xl sm:text-3xl font-extrabold text-white mt-1">0</div>
+            </div>
+            <div class="glass-card rounded-2xl p-5 border-l-2 border-l-ggreen">
+              <div class="text-xs text-slate-400">Total Revenue</div>
+              <div id="kpi-revenue" class="text-2xl sm:text-3xl font-extrabold text-ggreen mt-1">0 BDT</div>
+            </div>
+            <div class="glass-card rounded-2xl p-5 border-l-2 border-l-gyellow">
+              <div class="text-xs text-slate-400">Uploaded Materials</div>
+              <div id="kpi-materials" class="text-2xl sm:text-3xl font-extrabold text-gyellow mt-1">0</div>
+            </div>
+            <div class="glass-card rounded-2xl p-5 border-l-2 border-l-gred">
+              <div class="text-xs text-slate-400">Scheduled Live Classes</div>
+              <div id="kpi-classes" class="text-2xl sm:text-3xl font-extrabold text-gred mt-1">0</div>
+            </div>
+          </div>
+
+          <!-- Admin Tabs -->
+          <div class="flex flex-wrap gap-2 border-b border-white/10 pb-3">
+            <button onclick="switchAdminTab('students')" id="tab-btn-students" class="admin-tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-gblue text-white">Students Directory</button>
+            <button onclick="switchAdminTab('materials')" id="tab-btn-materials" class="admin-tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-white/5 text-slate-300 hover:bg-white/10">Course Materials</button>
+            <button onclick="switchAdminTab('classes')" id="tab-btn-classes" class="admin-tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-white/5 text-slate-300 hover:bg-white/10">Live Class Links</button>
+            <button onclick="switchAdminTab('announcements')" id="tab-btn-announcements" class="admin-tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-white/5 text-slate-300 hover:bg-white/10">Announcements</button>
+          </div>
+
+          <!-- TAB 1: STUDENTS DIRECTORY -->
+          <div id="admin-tab-students" class="admin-tab-content space-y-5">
+            <div class="flex flex-col sm:flex-row gap-4 justify-between">
+              <div class="flex flex-col sm:flex-row gap-3 w-full sm:max-w-xl">
+                <input type="text" id="admin-search" oninput="renderAdminStudents()" placeholder="Search by Name, Username, Email, Phone, or TrxID..." class="w-full px-4 py-3 rounded-xl bg-white/5 border border-white/15 text-sm text-white focus:outline-none focus:border-gblue" />
+                <select id="admin-league-filter" onchange="renderAdminStudents()" class="px-4 py-3 rounded-xl bg-surface border border-white/15 text-sm text-slate-200 focus:outline-none focus:border-gblue shrink-0">
+                  <option value="All">All Leagues</option>
+                  <option value="Bronze">🥉 Bronze</option>
+                  <option value="Silver">🥈 Silver</option>
+                  <option value="Gold">🥇 Gold</option>
+                  <option value="Diamond">💎 Diamond</option>
+                </select>
+              </div>
+              <button onclick="exportStudentsCSV()" class="px-5 py-3 rounded-xl bg-ggreen/20 hover:bg-ggreen/30 border border-ggreen/40 text-ggreen text-xs font-bold transition shrink-0">
+                ↓ Export CSV
+              </button>
+            </div>
+
+            <div class="glass-card rounded-3xl overflow-hidden">
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                  <thead>
+                    <tr class="border-b border-white/10 text-[11px] uppercase tracking-wider text-slate-400 bg-white/[0.02]">
+                      <th class="py-4 px-5">Student</th>
+                      <th class="py-4 px-5">Auto Credentials</th>
+                      <th class="py-4 px-5">Contact</th>
+                      <th class="py-4 px-5">bKash TrxID</th>
+                      <th class="py-4 px-5">League / XP</th>
+                      <th class="py-4 px-5 text-right">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody id="admin-students-tbody" class="divide-y divide-white/5 text-sm"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 2: COURSE MATERIALS (FIREBASE STORAGE + EXTERNAL LINK) -->
+          <div id="admin-tab-materials" class="admin-tab-content hidden grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div class="lg:col-span-5 glass-card rounded-3xl p-6">
+              <h3 class="text-lg font-bold text-white mb-4">Upload Course Material</h3>
+              <form onsubmit="handleAddMaterial(event)" class="space-y-4">
+          <!-- TAB 2: COURSE MATERIALS (SPARK PLAN - GOOGLE DRIVE & EXTERNAL LINKS ONLY) -->
+          <div id="admin-tab-materials" class="admin-tab-content hidden grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div class="lg:col-span-5 glass-card rounded-3xl p-6">
+              <h3 class="text-lg font-bold text-white mb-1">Add Material (Google Drive / Link)</h3>
+              <p class="text-xs text-slate-400 mb-4">100% Spark-Plan compatible — powered by Firestore.</p>
+              <form onsubmit="handleAddMaterial(event)" class="space-y-4">
+                <input type="text" id="mat-title" required placeholder="Material Title (e.g., Week 1 XP Playbook)" class="w-full px-4 py-3 rounded-xl bg-white/5 border border-white/10 text-sm text-white focus:outline-none focus:border-gblue" />
+
+                <div class="grid grid-cols-2 gap-3">
+                  <select id="mat-week" class="w-full px-3.5 py-3 rounded-xl bg-surface border border-white/10 text-sm text-white focus:outline-none focus:border-gblue">
+                    <option value="Week 1">Week 1</option>
+                    <option value="Week 2">Week 2</option>
+                    <option value="Week 3">Week 3</option>
+                    <option value="Week 4">Week 4</option>
+                    <option value="General">General</option>
+                  </select>
+                  <select id="mat-type" class="w-full px-3.5 py-3 rounded-xl bg-surface border border-white/10 text-sm text-white focus:outline-none focus:border-gblue">
+                    <option value="Google Drive PDF">Google Drive PDF</option>
+                    <option value="Google Slides">Google Slides</option>
+                    <option value="Video / YouTube">Video / YouTube</option>
+                    <option value="Playbook / Doc">Playbook / Doc</option>
+                    <option value="External Link">External Link</option>
+                  </select>
+                </div>
+
+                <div>
+                  <input type="url" id="mat-url" required placeholder="https://drive.google.com/file/d/..." class="w-full px-4 py-3 rounded-xl bg-white/5 border border-white/10 text-sm text-white focus:outline-none focus:border-gblue" />
+                  <p class="text-[11px] text-gyellow/90 mt-1.5">💡 Upload to Google Drive → Share → Anyone with the link → Paste URL here</p>
+                </div>
+
+                <textarea id="mat-desc" rows="2" placeholder="Short description..." class="w-full px-4 py-3 rounded-xl bg-white/5 border border-white/10 text-sm text-white focus:outline-none focus:border-gblue"></textarea>
+
+                <button type="submit" id="mat-submit-btn" class="w-full btn-google-glow py-3 rounded-xl text-sm font-bold text-white">Publish Material Link</button>
+              </form>
+            </div>
+            <div class="lg:col-span-7 glass-card rounded-3xl p-6">
+              <h3 class="text-lg font-bold text-white mb-4">Published Materials</h3>
+              <div id="admin-materials-list" class="space-y-3"></div>
+            </div>
+          </div>
+
+          <!-- TAB 3: LIVE CLASS LINKS -->
+          <div id="admin-tab-classes" class="admin-tab-content hidden grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div class="lg:col-span-5 glass-card rounded-3xl p-6">
+              <h3 class="text-lg font-bold text-white mb-4">Schedule Live Class</h3>
+              <form onsubmit="handleAddClass(event)" class="space-y-4">
+                <input type="text" id="cls-topic" required placeholder="Session Topic (e.g., Week 1 Kickoff)" class="w-full px-4 py-3 rounded-xl bg-white/5 border border-white/10 text-sm text-white" />
+                <input type="text" id="cls-time" required placeholder="Date & Time (e.g., Friday, 9:00 PM BST)" class="w-full px-4 py-3 rounded-xl bg-white/5 border border-white/10 text-sm text-white" />
+                <input type="url" id="cls-url" required placeholder="Google Meet / Zoom URL" class="w-full px-4 py-3 rounded-xl bg-white/5 border border-white/10 text-sm text-white" />
+                <button type="submit" class="w-full btn-google-glow py-3 rounded-xl text-sm font-bold text-white">Publish Live Class</button>
+              </form>
+            </div>
+            <div class="lg:col-span-7 glass-card rounded-3xl p-6">
+              <h3 class="text-lg font-bold text-white mb-4">Scheduled Live Classes</h3>
+              <div id="admin-classes-list" class="space-y-3"></div>
+            </div>
+          </div>
+
+          <!-- TAB 4: ANNOUNCEMENTS -->
+          <div id="admin-tab-announcements" class="admin-tab-content hidden grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div class="lg:col-span-5 glass-card rounded-3xl p-6">
+              <h3 class="text-lg font-bold text-white mb-4">Post Batch Announcement</h3>
+              <form onsubmit="handleAddAnnouncement(event)" class="space-y-4">
+                <input type="text" id="ann-title" required placeholder="Announcement Headline" class="w-full px-4 py-3 rounded-xl bg-white/5 border border-white/10 text-sm text-white" />
+                <textarea id="ann-msg" required rows="3" placeholder="Write your message to all students..." class="w-full px-4 py-3 rounded-xl bg-white/5 border border-white/10 text-sm text-white"></textarea>
+                <button type="submit" class="w-full btn-google-glow py-3 rounded-xl text-sm font-bold text-white">Broadcast Announcement</button>
+              </form>
+            </div>
+            <div class="lg:col-span-7 glass-card rounded-3xl p-6">
+              <h3 class="text-lg font-bold text-white mb-4">Active Announcements</h3>
+              <div id="admin-announcements-list" class="space-y-3"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ==================== GLOBAL FOOTER ==================== -->
+  <footer class="border-t border-white/10 py-10 bg-[#040406] mt-auto">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
+      <div>
+        <p class="font-medium text-slate-300">© 2026 Safwaan Mustafa | 1 Million Ltd. • <a href="https://safwaanmustafa.com" target="_blank" class="text-gblue hover:underline">safwaanmustafa.com</a></p>
+        <p class="mt-1 text-slate-500">Disclaimer: This is an independent coaching program and is not officially affiliated with or endorsed by Google.</p>
+      </div>
+      <a href="#admin" class="px-3.5 py-2 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-slate-400 hover:text-white transition">
+        Admin
+      </a>
+    </div>
+  </footer>
+
+  <!-- ==================== FIREBASE 13.5.1 + APPLICATION LOGIC ==================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+    import {
+  <!-- ==================== FIREBASE 13.5.1 (FIRESTORE ONLY - SPARK PLAN) + APPLICATION LOGIC ==================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+    import {
+      getFirestore, collection, addDoc, getDocs, doc, updateDoc, deleteDoc,
+      onSnapshot, query, where, orderBy, serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+
+    // EXACT USER FIREBASE CONFIGURATION
+    const firebaseConfig = {
+      apiKey: "AIzaSyBO5XqIK2EYHsek3hKg3pzzZRg27ZPu4_Q",
+      authDomain: "m-skills-1fb73.firebaseapp.com",
+      projectId: "m-skills-1fb73",
+      storageBucket: "m-skills-1fb73.firebasestorage.app",
+      messagingSenderId: "561710655837",
+      appId: "1:561710655837:web:e280e79d36ac126b8620b4"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    // ==================== GLOBAL REAL-TIME STATE ====================
+    let students = [];
+    let materials = [];
+    let classes = [];
+    let announcements = [];
+    let currentStudentId = localStorage.getItem('gskills_student_id') || null;
+    let isAdminLoggedIn = sessionStorage.getItem('gskills_admin') === 'true';
+    let materialUploadMode = 'file';
+
+    const CHECKLIST_LABELS = [
+      'Week 1: Set up Google Skills Public Profile & promote from Bronze to Silver',
+      'Week 2: Ace first-attempt 40 XP knowledge checks & promote to Gold',
+      'Week 3: Trigger 20%–40% course/path multipliers & reach Diamond League',
+      'Week 4: Execute Diamond Sprint & finish in Global Top 1–10'
+    ];
+
+    // ==================== REAL-TIME FIRESTORE LISTENERS ====================
+    function initRealtimeListeners() {
+      onSnapshot(query(collection(db, 'students'), orderBy('createdAt', 'desc')), (snap) => {
+        students = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        refreshActiveViews();
+      }, (err) => {
+        console.error('Students listener error:', err);
+        showToast('Firestore connection error. Check your Firestore Rules.', 'error');
+      });
+
+      onSnapshot(query(collection(db, 'materials'), orderBy('createdAt', 'desc')), (snap) => {
+        materials = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        refreshActiveViews();
+      }, (err) => console.error('Materials listener error:', err));
+
+      onSnapshot(query(collection(db, 'classes'), orderBy('createdAt', 'desc')), (snap) => {
+        classes = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        refreshActiveViews();
+      }, (err) => console.error('Classes listener error:', err));
+
+      onSnapshot(query(collection(db, 'announcements'), orderBy('createdAt', 'desc')), (snap) => {
+        announcements = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        refreshActiveViews();
+      }, (err) => console.error('Announcements listener error:', err));
+    }
+
+    function refreshActiveViews() {
+      if (currentStudentId) renderStudentDashboard();
+      if (isAdminLoggedIn) renderAdminDashboard();
+    }
+
+    // ==================== HASH-BASED MULTI-PAGE ROUTER ====================
+    const VALID_ROUTES = ['home', 'leagues', 'roadmap', 'mentor', 'register', 'dashboard', 'admin'];
+
+    function handleRouteChange() {
+      const raw = (window.location.hash || '#home').replace('#', '').toLowerCase();
+      const route = VALID_ROUTES.includes(raw) ? raw : 'home';
+
+      document.querySelectorAll('.route-page').forEach(p => {
+        p.classList.add('hidden');
+        p.classList.remove('page-active');
+      });
+
+      const activePage = document.getElementById(`page-${route}`);
+      if (activePage) {
+        activePage.classList.remove('hidden');
+        activePage.classList.add('page-active');
+      }
+
+      document.querySelectorAll('.nav-link').forEach(link => {
+        link.classList.toggle('active', link.dataset.route === route);
+      });
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+
+      if (route === 'dashboard') renderStudentDashboard();
+      if (route === 'admin') {
+        if (isAdminLoggedIn) {
+          document.getElementById('admin-login-panel').classList.add('hidden');
+          document.getElementById('admin-dashboard-panel').classList.remove('hidden');
+          renderAdminDashboard();
+        } else {
+          document.getElementById('admin-login-panel').classList.remove('hidden');
+          document.getElementById('admin-dashboard-panel').classList.add('hidden');
+        }
+      }
+    }
+
+    window.addEventListener('hashchange', handleRouteChange);
+
+    // ==================== UI UTILITIES ====================
+    window.toggleMobileMenu = () => document.getElementById('mobile-menu').classList.toggle('hidden');
+    window.closeMobileMenu = () => document.getElementById('mobile-menu').classList.add('hidden');
+    window.toggleFaq = (btn) => btn.closest('.faq-item').classList.toggle('open');
+
+    window.showToast = function(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const styles = {
+        success: 'border-ggreen/50 bg-[#0A0A0A]/95 text-ggreen',
+        error: 'border-gred/50 bg-[#0A0A0A]/95 text-gred',
+        info: 'border-gblue/50 bg-[#0A0A0A]/95 text-white'
+      };
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto px-5 py-3.5 rounded-2xl border backdrop-blur-xl shadow-2xl text-xs sm:text-sm font-semibold transition-all duration-300 ${styles[type] || styles.info}`;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(10px)';
+        setTimeout(() => el.remove(), 300);
+      }, 3400);
+    };
+
+    window.copyText = function(text, toastMsg = 'Copied!') {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(toastMsg, 'success');
+      } catch (e) {
+        showToast(text, 'info');
+      }
+      document.body.removeChild(ta);
+    };
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    // ==================== REGISTRATION & AUTO CREDENTIALS ====================
+    window.handleRegistration = async function(e) {
+      e.preventDefault();
+      const fullName = document.getElementById('reg-name').value.trim();
+      const phone = document.getElementById('reg-phone').value.trim();
+      const email = document.getElementById('reg-email').value.trim().toLowerCase();
+      const skillsProfile = document.getElementById('reg-profile').value.trim();
+      const trxId = document.getElementById('reg-trxid').value.trim().toUpperCase();
+
+      if (!trxId || trxId.length < 6) {
+        showToast('Please enter a valid bKash Transaction ID (min 6 characters).', 'error');
+        return;
+      }
+
+      const btn = document.getElementById('reg-submit-btn');
+      btn.disabled = true;
+      btn.textContent = 'Generating Credentials...';
+
+      try {
+        // Generate collision-free (firstname)@gskills.com username
+        const rawFirst = fullName.split(/\s+/)[0].toLowerCase().replace(/[^a-z0-9]/g, '') || 'student';
+        let username = `${rawFirst}@gskills.com`;
+
+        const existingSnap = await getDocs(collection(db, 'students'));
+        const existingUsernames = new Set(existingSnap.docs.map(d => (d.data().username || '').toLowerCase()));
+
+        let counter = 2;
+        while (existingUsernames.has(username)) {
+          username = `${rawFirst}${counter}@gskills.com`;
+          counter++;
+        }
+
+        const studentData = {
+          fullName,
+          email,
+          phone,
+          skillsProfile,
+          trxId,
+          username,
+          password: 'gs2027',
+          currentLeague: 'Bronze',
+          weeklyXP: 0,
+          targetRank: 1,
+          checklist: [false, false, false, false],
+          createdAt: serverTimestamp()
+        };
+
+        const docRef = await addDoc(collection(db, 'students'), studentData);
+        currentStudentId = docRef.id;
+        localStorage.setItem('gskills_student_id', docRef.id);
+
+        document.getElementById('gen-username').textContent = username;
+        document.getElementById('gen-password').textContent = 'gs2027';
+        document.getElementById('register-form-container').classList.add('hidden');
+        document.getElementById('register-success-card').classList.remove('hidden');
+        document.getElementById('registration-form').reset();
+
+        showToast('Registration complete! Your credentials are ready.', 'success');
+      } catch (err) {
+        console.error('Registration error:', err);
+        showToast('Could not save registration. Check Firestore Rules.', 'error');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Complete Registration & Generate Login Credentials';
+      }
+    };
+
+    window.resetRegistrationView = function() {
+      document.getElementById('register-success-card').classList.add('hidden');
+      document.getElementById('register-form-container').classList.remove('hidden');
+    };
+
+    // ==================== STUDENT LOGIN & DASHBOARD ====================
+    window.handleStudentLogin = async function(e) {
+      e.preventDefault();
+      const username = document.getElementById('stu-login-username').value.trim().toLowerCase();
+      const password = document.getElementById('stu-login-password').value.trim();
+
+      try {
+        const q = query(collection(db, 'students'), where('username', '==', username), where('password', '==', password));
+        const snap = await getDocs(q);
+
+        if (snap.empty) {
+          showToast('Invalid username or password. Password is usually gs2027.', 'error');
+          return;
+        }
+
+        const foundDoc = snap.docs[0];
+        currentStudentId = foundDoc.id;
+        localStorage.setItem('gskills_student_id', foundDoc.id);
+        showToast(`Welcome back, ${foundDoc.data().fullName}!`, 'success');
+        renderStudentDashboard();
+      } catch (err) {
+        console.error('Login error:', err);
+        showToast('Login failed. Please check your connection.', 'error');
+      }
+    };
+
+    window.logoutStudent = function() {
+      currentStudentId = null;
+      localStorage.removeItem('gskills_student_id');
+      document.getElementById('student-login-panel').classList.remove('hidden');
+      document.getElementById('student-dashboard-panel').classList.add('hidden');
+      showToast('Logged out of Student Portal.', 'info');
+    };
+
+    function renderStudentDashboard() {
+      const student = students.find(s => s.id === currentStudentId);
+      if (!student) {
+        document.getElementById('student-login-panel').classList.remove('hidden');
+        document.getElementById('student-dashboard-panel').classList.add('hidden');
+        return;
+      }
+
+      document.getElementById('student-login-panel').classList.add('hidden');
+      document.getElementById('student-dashboard-panel').classList.remove('hidden');
+
+      document.getElementById('stu-dash-name').textContent = student.fullName;
+      document.getElementById('stu-dash-username').textContent = student.username;
+      document.getElementById('stu-dash-trxid').textContent = student.trxId;
+
+      // Announcements
+      const annEl = document.getElementById('stu-announcements-list');
+      annEl.innerHTML = announcements.length ? announcements.map(a => `
+        <div class="p-4 rounded-2xl bg-gblue/10 border border-gblue/25">
+          <div class="font-bold text-sm text-white">${escapeHtml(a.title)}</div>
+          <p class="text-xs text-slate-300 mt-1">${escapeHtml(a.message)}</p>
+        </div>
+      `).join('') : '<p class="text-xs text-slate-400">No announcements posted yet.</p>';
+
+      // Live Classes
+      const clsEl = document.getElementById('stu-classes-list');
+      clsEl.innerHTML = classes.length ? classes.map(c => `
+        <div class="p-4 rounded-2xl bg-white/5 border border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <div class="font-bold text-sm text-white">${escapeHtml(c.topic)}</div>
+            <div class="text-xs text-gyellow mt-1">📅 ${escapeHtml(c.dateTime)}</div>
+          </div>
+          <a href="${escapeHtml(c.meetingUrl)}" target="_blank" rel="noopener noreferrer" class="btn-google-glow px-4 py-2.5 rounded-xl text-xs font-bold text-white text-center shrink-0">
+            Join Live Class ↗
+          </a>
+        </div>
+      `).join('') : '<p class="text-xs text-slate-400">Upcoming live class links will appear here.</p>';
+
+      // Materials
+      renderStudentMaterials();
+
+      // XP Tracker
+      document.getElementById('xp-league-select').value = student.currentLeague || 'Bronze';
+      document.getElementById('xp-current').value = student.weeklyXP || 0;
+      document.getElementById('xp-target-rank').value = student.targetRank || 1;
+      updateXpBar(student.weeklyXP || 0);
+
+      // Profile link
+      document.getElementById('stu-profile-link').href = student.skillsProfile || 'https://www.cloudskillsboost.google';
+
+      // Checklist
+      const checks = Array.isArray(student.checklist) ? student.checklist : [false, false, false, false];
+      document.getElementById('stu-checklist').innerHTML = CHECKLIST_LABELS.map((label, i) => `
+        <label class="flex items-start gap-3 p-3 rounded-xl bg-white/5 hover:bg-white/10 cursor-pointer transition">
+          <input type="checkbox" ${checks[i] ? 'checked' : ''} onchange="toggleChecklist(${i})" class="mt-1 accent-gblue w-4 h-4 rounded" />
+          <span class="${checks[i] ? 'line-through text-slate-500' : 'text-slate-200'} text-xs sm:text-sm">${label}</span>
+        </label>
+      `).join('');
+    }
+
+    window.renderStudentMaterials = function() {
+      const filter = document.getElementById('stu-mat-filter').value;
+      const list = filter === 'All' ? materials : materials.filter(m => m.week === filter);
+      const el = document.getElementById('stu-materials-list');
+      el.innerHTML = list.length ? list.map(m => `
+        <div class="p-4 rounded-2xl bg-white/5 border border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="px-2 py-0.5 rounded-md bg-gblue/20 text-gblue text-[10px] font-bold">${escapeHtml(m.week)}</span>
+              ${m.resourceType ? `<span class="px-2 py-0.5 rounded-md bg-ggreen/15 text-ggreen text-[10px] font-semibold">${escapeHtml(m.resourceType)}</span>` : ''}
+            </div>
+            <div class="font-bold text-sm text-white mt-1.5">${escapeHtml(m.title)}</div>
+            ${m.description ? `<p class="text-xs text-slate-400 mt-0.5">${escapeHtml(m.description)}</p>` : ''}
+          </div>
+          <a href="${escapeHtml(m.url)}" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold text-white text-center shrink-0 transition">
+            Open Resource ↗
+          </a>
+        </div>
+      `).join('') : '<p class="text-xs text-slate-400">No materials uploaded for this category yet.</p>';
+    };
+
+    function updateXpBar(xp) {
+      const pct = Math.min(100, Math.round((Number(xp) / 5000) * 100));
+      document.getElementById('xp-percent-label').textContent = `${pct}%`;
+      document.getElementById('xp-progress-bar').style.width = `${pct}%`;
+    }
+
+    window.saveStudentProgress = async function() {
+      if (!currentStudentId) return;
+      const currentLeague = document.getElementById('xp-league-select').value;
+      const weeklyXP = Number(document.getElementById('xp-current').value) || 0;
+      const targetRank = Number(document.getElementById('xp-target-rank').value) || 1;
+      updateXpBar(weeklyXP);
+
+      try {
+        await updateDoc(doc(db, 'students', currentStudentId), { currentLeague, weeklyXP, targetRank });
+        showToast('League & XP progress saved!', 'success');
+      } catch (err) {
+        console.error(err);
+        showToast('Failed to save progress.', 'error');
+      }
+    };
+
+    window.toggleChecklist = async function(idx) {
+      const student = students.find(s => s.id === currentStudentId);
+      if (!student) return;
+      const checks = Array.isArray(student.checklist) ? [...student.checklist] : [false, false, false, false];
+      checks[idx] = !checks[idx];
+      try {
+        await updateDoc(doc(db, 'students', currentStudentId), { checklist: checks });
+      } catch (err) {
+        console.error(err);
+        showToast('Could not update checklist.', 'error');
+      }
+    };
+
+    // ==================== ADMIN PORTAL ====================
+    window.handleAdminLogin = function(e) {
+      e.preventDefault();
+      const email = document.getElementById('admin-email').value.trim().toLowerCase();
+      const pass = document.getElementById('admin-password').value;
+
+      if (email === 'safwaan@1mltd.org' && pass === '2406') {
+        isAdminLoggedIn = true;
+        sessionStorage.setItem('gskills_admin', 'true');
+        document.getElementById('admin-login-panel').classList.add('hidden');
+        document.getElementById('admin-dashboard-panel').classList.remove('hidden');
+        showToast('Welcome to the Admin Command Center, Safwaan!', 'success');
+        renderAdminDashboard();
+      } else {
+        showToast('Invalid Admin credentials.', 'error');
+      }
+    };
+
+    window.logoutAdmin = function() {
+      isAdminLoggedIn = false;
+      sessionStorage.removeItem('gskills_admin');
+      document.getElementById('admin-login-panel').classList.remove('hidden');
+      document.getElementById('admin-dashboard-panel').classList.add('hidden');
+      showToast('Admin logged out.', 'info');
+    };
+
+    window.switchAdminTab = function(tab) {
+      document.querySelectorAll('.admin-tab-content').forEach(el => el.classList.add('hidden'));
+      document.getElementById(`admin-tab-${tab}`).classList.remove('hidden');
+      document.querySelectorAll('.admin-tab-btn').forEach(btn => {
+        btn.className = 'admin-tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-white/5 text-slate-300 hover:bg-white/10';
+      });
+      document.getElementById(`tab-btn-${tab}`).className = 'admin-tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-gblue text-white';
+    };
+
+    function renderAdminDashboard() {
+      document.getElementById('kpi-students').textContent = students.length;
+      document.getElementById('kpi-revenue').textContent = `${(students.length * 1000).toLocaleString()} BDT`;
+      document.getElementById('kpi-materials').textContent = materials.length;
+      document.getElementById('kpi-classes').textContent = classes.length;
+
+      renderAdminStudents();
+      renderAdminMaterials();
+      renderAdminClasses();
+      renderAdminAnnouncements();
+    }
+
+    window.renderAdminStudents = function() {
+      const q = (document.getElementById('admin-search').value || '').toLowerCase();
+      const leagueFilter = document.getElementById('admin-league-filter')?.value || 'All';
+      const filtered = students.filter(s => {
+        const matchesLeague = leagueFilter === 'All' || (s.currentLeague || 'Bronze') === leagueFilter;
+        const matchesSearch = !q ||
+          (s.fullName || '').toLowerCase().includes(q) ||
+          (s.username || '').toLowerCase().includes(q) ||
+          (s.email || '').toLowerCase().includes(q) ||
+          (s.phone || '').toLowerCase().includes(q) ||
+          (s.trxId || '').toLowerCase().includes(q);
+        return matchesLeague && matchesSearch;
+      });
+    // MATERIALS MANAGER (SPARK PLAN - FIRESTORE LINK MANAGER)
+    window.handleAddMaterial = async function(e) {
+      e.preventDefault();
+      const title = document.getElementById('mat-title').value.trim();
+      const week = document.getElementById('mat-week').value;
+      const resourceType = document.getElementById('mat-type').value;
+      const url = document.getElementById('mat-url').value.trim();
+      const description = document.getElementById('mat-desc').value.trim();
+      const btn = document.getElementById('mat-submit-btn');
+
+      if (!url) {
+        showToast('Please paste a valid Google Drive or resource URL.', 'error');
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Publishing...';
+
+      try {
+        await addDoc(collection(db, 'materials'), {
+          title, week, resourceType, description, url, createdAt: serverTimestamp()
+        });
+        e.target.reset();
+        showToast('Material link published live!', 'success');
+      } catch (err) {
+        console.error('Material publish error:', err);
+        showToast('Failed to publish material. Check Firestore Rules.', 'error');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Publish Material Link';
+      }
+    };
+
+    function renderAdminMaterials() {
+      const el = document.getElementById('admin-materials-list');
+      el.innerHTML = materials.length ? materials.map(m => `
+        <div class="p-4 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-between gap-3">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="text-[10px] font-bold text-gblue uppercase">${escapeHtml(m.week)}</span>
+              ${m.resourceType ? `<span class="text-[10px] font-semibold text-ggreen">• ${escapeHtml(m.resourceType)}</span>` : ''}
+            </div>
+            <div class="text-sm font-bold text-white mt-0.5">${escapeHtml(m.title)}</div>
+          </div>
+          <button onclick="deleteDocItem('materials', '${m.id}')" class="px-3 py-1.5 rounded-lg bg-gred/20 text-gred text-xs font-bold hover:bg-gred/30">Delete</button>
+        </div>
+      `).join('') : '<p class="text-xs text-slate-400">No materials published yet.</p>';
+    }
+        }
+
+        await addDoc(collection(db, 'materials'), {
+          title, week, description, url: finalUrl, createdAt: serverTimestamp()
+        });
+        e.target.reset();
+        showToast('Material published live!', 'success');
+      } catch (err) {
+        console.error('Material upload error:', err);
+        showToast('Upload failed. Check Firebase Storage Rules.', 'error');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Publish Material';
+      }
+    };
+
+    function renderAdminMaterials() {
+      const el = document.getElementById('admin-materials-list');
+      el.innerHTML = materials.length ? materials.map(m => `
+        <div class="p-4 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-between gap-3">
+          <div>
+            <span class="text-[10px] font-bold text-gblue uppercase">${escapeHtml(m.week)}</span>
+            <div class="text-sm font-bold text-white">${escapeHtml(m.title)}</div>
+          </div>
+          <button onclick="deleteDocItem('materials', '${m.id}')" class="px-3 py-1.5 rounded-lg bg-gred/20 text-gred text-xs font-bold hover:bg-gred/30">Delete</button>
+        </div>
+      `).join('') : '<p class="text-xs text-slate-400">No materials uploaded yet.</p>';
+    }
+
+    // LIVE CLASSES MANAGER
+    window.handleAddClass = async function(e) {
+      e.preventDefault();
+      try {
+        await addDoc(collection(db, 'classes'), {
+          topic: document.getElementById('cls-topic').value.trim(),
+          dateTime: document.getElementById('cls-time').value.trim(),
+          meetingUrl: document.getElementById('cls-url').value.trim(),
+          createdAt: serverTimestamp()
+        });
+        e.target.reset();
+        showToast('Live class scheduled!', 'success');
+      } catch (err) {
+        console.error(err);
+        showToast('Failed to schedule class.', 'error');
+      }
+    };
+
+    function renderAdminClasses() {
+      const el = document.getElementById('admin-classes-list');
+      el.innerHTML = classes.length ? classes.map(c => `
+        <div class="p-4 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-between gap-3">
+          <div>
+            <div class="text-sm font-bold text-white">${escapeHtml(c.topic)}</div>
+            <div class="text-xs text-gyellow">${escapeHtml(c.dateTime)}</div>
+          </div>
+          <button onclick="deleteDocItem('classes', '${c.id}')" class="px-3 py-1.5 rounded-lg bg-gred/20 text-gred text-xs font-bold hover:bg-gred/30">Delete</button>
+        </div>
+      `).join('') : '<p class="text-xs text-slate-400">No live classes scheduled yet.</p>';
+    }
+
+    // ANNOUNCEMENTS MANAGER
+    window.handleAddAnnouncement = async function(e) {
+      e.preventDefault();
+      try {
+        await addDoc(collection(db, 'announcements'), {
+          title: document.getElementById('ann-title').value.trim(),
+          message: document.getElementById('ann-msg').value.trim(),
+          createdAt: serverTimestamp()
+        });
+        e.target.reset();
+        showToast('Announcement broadcasted!', 'success');
+      } catch (err) {
+        console.error(err);
+        showToast('Failed to post announcement.', 'error');
+      }
+    };
+
+    function renderAdminAnnouncements() {
+      const el = document.getElementById('admin-announcements-list');
+      el.innerHTML = announcements.length ? announcements.map(a => `
+        <div class="p-4 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-between gap-3">
+          <div>
+            <div class="text-sm font-bold text-white">${escapeHtml(a.title)}</div>
+            <div class="text-xs text-slate-400 mt-0.5">${escapeHtml(a.message)}</div>
+          </div>
+          <button onclick="deleteDocItem('announcements', '${a.id}')" class="px-3 py-1.5 rounded-lg bg-gred/20 text-gred text-xs font-bold hover:bg-gred/30">Delete</button>
+        </div>
+      `).join('') : '<p class="text-xs text-slate-400">No announcements posted yet.</p>';
+    }
+
+    window.deleteDocItem = async function(colName, id) {
+      try {
+        await deleteDoc(doc(db, colName, id));
+        showToast('Deleted successfully.', 'info');
+      } catch (err) {
+        console.error(err);
+        showToast('Failed to delete item.', 'error');
+      }
+    };
+
+    // ==================== 3D HERO CONSTELLATION (THREE.JS) ====================
+    function initHero3D() {
+      const canvas = document.getElementById('hero-3d-canvas');
+      if (!canvas || typeof THREE === 'undefined') return;
+
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(60, canvas.clientWidth / Math.max(1, canvas.clientHeight), 0.1, 1000);
+      camera.position.z = 32;
+
+      const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.setSize(canvas.clientWidth, canvas.clientHeight);
+
+      const googleColors = [0x4285F4, 0xEA4335, 0xFBBC05, 0x34A853];
+      const group = new THREE.Group();
+      scene.add(group);
+
+      const geometries = [
+        new THREE.IcosahedronGeometry(1.1, 0),
+        new THREE.OctahedronGeometry(0.95, 0),
+        new THREE.TetrahedronGeometry(0.9, 0)
+      ];
+
+      const nodes = [];
+      for (let i = 0; i < 24; i++) {
+        const mat = new THREE.MeshBasicMaterial({ color: googleColors[i % 4], wireframe: true, transparent: true, opacity: 0.45 });
+        const mesh = new THREE.Mesh(geometries[i % geometries.length], mat);
+        mesh.position.set((Math.random() - 0.5) * 58, (Math.random() - 0.5) * 34, (Math.random() - 0.5) * 24);
+        mesh.userData = { rx: (Math.random() - 0.5) * 0.012, ry: (Math.random() - 0.5) * 0.012 };
+        group.add(mesh);
+        nodes.push(mesh);
+      }
+
+      const pCount = 260;
+      const pPos = new Float32Array(pCount * 3);
+      const pCol = new Float32Array(pCount * 3);
+      for (let i = 0; i < pCount; i++) {
+        pPos[i * 3] = (Math.random() - 0.5) * 70;
+        pPos[i * 3 + 1] = (Math.random() - 0.5) * 45;
+        pPos[i * 3 + 2] = (Math.random() - 0.5) * 35;
+        const c = new THREE.Color(googleColors[i % 4]);
+        pCol[i * 3] = c.r; pCol[i * 3 + 1] = c.g; pCol[i * 3 + 2] = c.b;
+      }
+      const pGeo = new THREE.BufferGeometry();
+      pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
+      pGeo.setAttribute('color', new THREE.BufferAttribute(pCol, 3));
+      const points = new THREE.Points(pGeo, new THREE.PointsMaterial({ size: 0.28, vertexColors: true, transparent: true, opacity: 0.8 }));
+      group.add(points);
+
+      let mouseX = 0, mouseY = 0;
+      window.addEventListener('mousemove', (e) => {
+        mouseX = (e.clientX / window.innerWidth - 0.5) * 2;
+        mouseY = (e.clientY / window.innerHeight - 0.5) * 2;
+      });
+
+      window.addEventListener('resize', () => {
+        const w = canvas.parentElement.clientWidth;
+        const h = canvas.parentElement.clientHeight;
+        camera.aspect = w / Math.max(1, h);
+        camera.updateProjectionMatrix();
+        renderer.setSize(w, h);
+      });
+
+      function animate() {
+        requestAnimationFrame(animate);
+        group.rotation.y += (mouseX * 0.25 - group.rotation.y) * 0.03;
+        group.rotation.x += (mouseY * 0.15 - group.rotation.x) * 0.03;
+        points.rotation.y += 0.0008;
+        nodes.forEach(n => { n.rotation.x += n.userData.rx; n.rotation.y += n.userData.ry; });
+        renderer.render(scene, camera);
+      }
+      animate();
+    }
+
+    // ==================== 3D TILT & SPOTLIGHT ====================
+    function initMicroInteractions() {
+      document.querySelectorAll('.glass-card').forEach(card => {
+        card.addEventListener('mousemove', (e) => {
+          const rect = card.getBoundingClientRect();
+          card.style.setProperty('--mouse-x', `${e.clientX - rect.left}px`);
+          card.style.setProperty('--mouse-y', `${e.clientY - rect.top}px`);
+        });
+      });
+
+      document.querySelectorAll('.tilt-card').forEach(card => {
+        card.addEventListener('mousemove', (e) => {
+          const rect = card.getBoundingClientRect();
+          const x = (e.clientX - rect.left) / rect.width - 0.5;
+          const y = (e.clientY - rect.top) / rect.height - 0.5;
+          card.style.transform = `perspective(900px) rotateX(${(-y * 8).toFixed(2)}deg) rotateY(${(x * 8).toFixed(2)}deg) translateY(-4px)`;
+        });
+        card.addEventListener('mouseleave', () => {
+          card.style.transform = 'perspective(900px) rotateX(0deg) rotateY(0deg) translateY(0px)';
+        });
+      });
+    }
+
+    // ==================== BOOTSTRAP ====================
+    window.onload = function() {
+      initHero3D();
+      initMicroInteractions();
+      handleRouteChange();
+      initRealtimeListeners();
+    };
+  </script>
+</body>
+</html>
