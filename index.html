@@ -280,11 +280,11 @@
                   <div class="text-xs text-slate-400 mt-1">Finishers Coached</div>
                 </div>
                 <div>
-                  <div class="text-2xl sm:text-3xl font-extrabold text-gyellow">40+</div>
+                  <div class="text-2xl sm:text-3xl font-extrabold text-gyellow" data-count="40">40+</div>
                   <div class="text-xs text-slate-400 mt-1">Bangladeshi Learners Mentored</div>
                 </div>
                 <div>
-                  <div class="text-2xl sm:text-3xl font-extrabold text-ggreen">140+</div>
+                  <div class="text-2xl sm:text-3xl font-extrabold text-ggreen" data-count="140">140+</div>
                   <div class="text-xs text-slate-400 mt-1">Google &amp; Meta Certifications</div>
                 </div>
               </div>
@@ -1089,7 +1089,7 @@
           </div>
 
           <!-- KPI Cards -->
-          <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="grid grid-cols-2 lg:grid-cols-5 gap-4">
             <div class="glass-card rounded-2xl p-5 border-l-2 border-l-gblue">
               <div class="text-xs text-slate-400">Total Registered Students</div>
               <div id="kpi-students" class="text-2xl sm:text-3xl font-extrabold text-white mt-1">0</div>
@@ -1105,6 +1105,10 @@
             <div class="glass-card rounded-2xl p-5 border-l-2 border-l-gred">
               <div class="text-xs text-slate-400">Scheduled Live Classes</div>
               <div id="kpi-classes" class="text-2xl sm:text-3xl font-extrabold text-gred mt-1">0</div>
+            </div>
+            <div class="glass-card rounded-2xl p-5 border-l-2 border-l-gblue">
+              <div class="text-xs text-slate-400">Announcements</div>
+              <div id="kpi-announcements" class="text-2xl sm:text-3xl font-extrabold text-gblue mt-1">0</div>
             </div>
           </div>
 
@@ -1153,11 +1157,6 @@
             </div>
           </div>
 
-          <!-- TAB 2: COURSE MATERIALS (FIREBASE STORAGE + EXTERNAL LINK) -->
-          <div id="admin-tab-materials" class="admin-tab-content hidden grid grid-cols-1 lg:grid-cols-12 gap-6">
-            <div class="lg:col-span-5 glass-card rounded-3xl p-6">
-              <h3 class="text-lg font-bold text-white mb-4">Upload Course Material</h3>
-              <form onsubmit="handleAddMaterial(event)" class="space-y-4">
           <!-- TAB 2: COURSE MATERIALS (SPARK PLAN - GOOGLE DRIVE & EXTERNAL LINKS ONLY) -->
           <div id="admin-tab-materials" class="admin-tab-content hidden grid grid-cols-1 lg:grid-cols-12 gap-6">
             <div class="lg:col-span-5 glass-card rounded-3xl p-6">
@@ -1250,9 +1249,6 @@
   </footer>
 
   <!-- ==================== FIREBASE 13.5.1 + APPLICATION LOGIC ==================== -->
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
-    import {
   <!-- ==================== FIREBASE 13.5.1 (FIRESTORE ONLY - SPARK PLAN) + APPLICATION LOGIC ==================== -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
@@ -1663,6 +1659,7 @@
       document.getElementById('kpi-revenue').textContent = `${(students.length * 1000).toLocaleString()} BDT`;
       document.getElementById('kpi-materials').textContent = materials.length;
       document.getElementById('kpi-classes').textContent = classes.length;
+      document.getElementById('kpi-announcements').textContent = announcements.length;
 
       renderAdminStudents();
       renderAdminMaterials();
@@ -1683,6 +1680,45 @@
           (s.trxId || '').toLowerCase().includes(q);
         return matchesLeague && matchesSearch;
       });
+      const tbody = document.getElementById('admin-students-tbody');
+      tbody.innerHTML = filtered.length ? filtered.map(s => `
+        <tr class="hover:bg-white/[0.03]">
+          <td class="py-4 px-5"><div class="font-bold text-white">${escapeHtml(s.fullName)}</div><div class="text-[11px] text-slate-500">${formatDate(s.createdAt)}</div></td>
+          <td class="py-4 px-5 text-xs"><div class="text-gblue">${escapeHtml(s.username)}</div><div class="text-slate-400">${escapeHtml(s.password)}</div></td>
+          <td class="py-4 px-5 text-xs"><div>${escapeHtml(s.phone)}</div><div class="text-slate-400">${escapeHtml(s.email)}</div></td>
+          <td class="py-4 px-5 text-xs font-mono text-gyellow">${escapeHtml(s.trxId)}</td>
+          <td class="py-4 px-5 text-xs">${escapeHtml(s.currentLeague || 'Bronze')}<div class="text-slate-400">${Number(s.weeklyXP) || 0} XP</div></td>
+          <td class="py-4 px-5 text-right"><button onclick="copyStudentLogin('${s.id}')" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-bold text-white">Copy login</button></td>
+        </tr>
+      `).join('') : '<tr><td colspan="6" class="py-6 px-5 text-center text-xs text-slate-400">No matching students.</td></tr>';
+    };
+
+    function formatDate(ts) {
+      return ts && ts.toDate ? ts.toDate().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : '';
+    }
+
+    window.copyStudentLogin = function(id) {
+      const s = students.find(x => x.id === id);
+      if (s) copyText(`Username: ${s.username}\nPassword: ${s.password}`, 'Login details copied!');
+    };
+
+    window.exportStudentsCSV = function() {
+      if (!students.length) { showToast('No students to export yet.', 'info'); return; }
+      const cell = v => {
+        let t = String(v ?? '');
+        if (/^[=+\-@]/.test(t)) t = "'" + t; // stop spreadsheet formula injection
+        return `"${t.replace(/"/g, '""')}"`;
+      };
+      const rows = [['Name', 'Username', 'Email', 'Phone', 'TrxID', 'League', 'XP', 'Registered']]
+        .concat(students.map(s => [s.fullName, s.username, s.email, s.phone, s.trxId, s.currentLeague, s.weeklyXP, formatDate(s.createdAt)]));
+      const blob = new Blob(['\ufeff' + rows.map(r => r.map(cell).join(',')).join('\r\n')], { type: 'text/csv;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'students.csv';
+      a.click();
+      URL.revokeObjectURL(a.href);
+    };
+
     // MATERIALS MANAGER (SPARK PLAN - FIRESTORE LINK MANAGER)
     window.handleAddMaterial = async function(e) {
       e.preventDefault();
@@ -1730,34 +1766,6 @@
           <button onclick="deleteDocItem('materials', '${m.id}')" class="px-3 py-1.5 rounded-lg bg-gred/20 text-gred text-xs font-bold hover:bg-gred/30">Delete</button>
         </div>
       `).join('') : '<p class="text-xs text-slate-400">No materials published yet.</p>';
-    }
-        }
-
-        await addDoc(collection(db, 'materials'), {
-          title, week, description, url: finalUrl, createdAt: serverTimestamp()
-        });
-        e.target.reset();
-        showToast('Material published live!', 'success');
-      } catch (err) {
-        console.error('Material upload error:', err);
-        showToast('Upload failed. Check Firebase Storage Rules.', 'error');
-      } finally {
-        btn.disabled = false;
-        btn.textContent = 'Publish Material';
-      }
-    };
-
-    function renderAdminMaterials() {
-      const el = document.getElementById('admin-materials-list');
-      el.innerHTML = materials.length ? materials.map(m => `
-        <div class="p-4 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-between gap-3">
-          <div>
-            <span class="text-[10px] font-bold text-gblue uppercase">${escapeHtml(m.week)}</span>
-            <div class="text-sm font-bold text-white">${escapeHtml(m.title)}</div>
-          </div>
-          <button onclick="deleteDocItem('materials', '${m.id}')" class="px-3 py-1.5 rounded-lg bg-gred/20 text-gred text-xs font-bold hover:bg-gred/30">Delete</button>
-        </div>
-      `).join('') : '<p class="text-xs text-slate-400">No materials uploaded yet.</p>';
     }
 
     // LIVE CLASSES MANAGER
@@ -1928,10 +1936,32 @@
       });
     }
 
+    // ==================== STAT COUNTERS & SCROLL REVEAL ====================
+    function initMotion() {
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) return;
+      const io = new IntersectionObserver(entries => entries.forEach(({ isIntersecting, target }) => {
+        if (!isIntersecting) return;
+        io.unobserve(target);
+        if (target.dataset.count) {
+          const end = Number(target.dataset.count), start = performance.now();
+          const tick = now => {
+            const p = Math.max(0, Math.min(1, (now - start) / 1200));
+            target.textContent = Math.round(end * p) + '+';
+            if (p < 1) requestAnimationFrame(tick);
+          };
+          requestAnimationFrame(tick);
+        } else {
+          target.animate([{ opacity: 0, translate: '0 24px' }, { opacity: 1, translate: '0 0' }], { duration: 600, easing: 'ease-out' });
+        }
+      }), { threshold: 0.15 });
+      document.querySelectorAll('[data-count], .route-page section:not(:first-child)').forEach(el => io.observe(el));
+    }
+
     // ==================== BOOTSTRAP ====================
     window.onload = function() {
       initHero3D();
       initMicroInteractions();
+      initMotion();
       handleRouteChange();
       initRealtimeListeners();
     };
